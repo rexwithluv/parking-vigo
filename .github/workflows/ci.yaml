@@ -57,8 +57,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/parking-vigo/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8080/parking-vigo/ | grep -q '<html lang="es-ES">'
           curl -fsS http://127.0.0.1:8080/parking-vigo/manifest.json >/dev/null
-          curl -fsS http://127.0.0.1:8080/parking-vigo/service-worker.js >/dev/null
-          docker logs web
+                    docker logs web
 
   manifests:
     name: Manifiestos (kustomize)

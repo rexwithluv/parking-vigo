@@ -2,8 +2,6 @@
 	import { base } from '$app/paths';
 	import '../app.css';
 
-	// El service worker (src/service-worker.ts) lo registra SvelteKit solo
-
 	let { children } = $props();
 </script>
 

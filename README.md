@@ -16,7 +16,7 @@ El proyecto está desplegado y es accesible en la siguiente URL -> **[https://re
 - Botón **Cómo llegar** en cada parking, que abre la ruta en Google Maps.
 - Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.
 - Se actualiza cada minuto (y deja de pedir datos con la pestaña en segundo plano).
-- Modo oscuro según el sistema y PWA instalable que abre sin conexión con los últimos datos.
+- Modo oscuro según el sistema y se puede instalar en el móvil como app (PWA). Sin modo sin conexión a propósito: sin red, la ocupación de hace un rato engaña más que ayuda.
 
 ## Uso y Desarrollo
 
