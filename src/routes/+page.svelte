@@ -9,10 +9,9 @@
 		latestUpdate,
 		LIVE_URL,
 		mergeParkings,
-		sortParkings,
+		sortByName,
 		type LiveParkingDto,
-		type ParkingInfoDto,
-		type SortMode
+		type ParkingInfoDto
 	} from '@/parkings';
 
 	// El Concello publica una lectura por minuto, más o menos
@@ -24,12 +23,11 @@
 	let liveError = $state(false);
 	let now = $state(new Date());
 
-	let sortMode: SortMode = $state('name');
 	let showWithoutData = $state(false);
 
 	let parkings = $derived(mergeParkings(live, info));
-	let withData = $derived(sortParkings(parkings, sortMode).filter((p) => p.live));
-	let withoutData = $derived(sortParkings(parkings, 'name').filter((p) => !p.live));
+	let withData = $derived(sortByName(parkings).filter((p) => p.live));
+	let withoutData = $derived(sortByName(parkings).filter((p) => !p.live));
 	let lastUpdate = $derived(latestUpdate(parkings));
 	let stale = $derived(isStale(lastUpdate, now));
 
@@ -158,19 +156,8 @@
 		{/if}
 
 		<div
-			class="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-700 dark:text-gray-300"
+			class="mb-4 flex flex-wrap items-center justify-end gap-3 text-sm text-gray-700 dark:text-gray-300"
 		>
-			<label class="inline-flex items-center gap-2">
-				Ordenar por
-				<select
-					bind:value={sortMode}
-					class="rounded-md border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-800"
-				>
-					<option value="name">Nombre</option>
-					<option value="free">Más plazas libres</option>
-				</select>
-			</label>
-
 			<label class="inline-flex cursor-pointer items-center gap-2">
 				<input type="checkbox" bind:checked={showWithoutData} class="h-4 w-4 rounded" />
 				Ver también los parkings sin datos en tiempo real
