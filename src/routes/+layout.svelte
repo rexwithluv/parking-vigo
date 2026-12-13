@@ -1,5 +1,11 @@
 <script lang="ts">
 	import { base } from '$app/paths';
+	// Fuentes servidas desde la propia app (sin peticiones a Google)
+	import '@fontsource/fraunces/latin-600.css';
+	import '@fontsource/fraunces/latin-700.css';
+	import '@fontsource/figtree/latin-400.css';
+	import '@fontsource/figtree/latin-500.css';
+	import '@fontsource/figtree/latin-600.css';
 	import '../app.css';
 
 	let { children } = $props();
