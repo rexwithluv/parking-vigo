@@ -78,7 +78,7 @@ describe('mergeParkings', () => {
 		const urzaiz = merged.find((p) => p.id === 4756)!;
 		expect(urzaiz.name).toBe('Parking Urzáiz');
 		expect(urzaiz.live).toMatchObject({ free: 251, total: 463, occupancy: 46 });
-		expect(urzaiz.address).toBe('Rua Urzaiz, 36201');
+		expect(urzaiz.address).toBe('Rúa Urzaiz, 36201');
 		expect(urzaiz.web).toBe('https://www.example.com');
 
 		const vialia = merged.filter((p) => p.name.toLowerCase().includes('vialia'));
@@ -108,8 +108,14 @@ describe('formatAddress / normalizeWeb', () => {
 	it('da formato a la dirección', () => {
 		expect(
 			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle: 'RUA GROVE (O)', numero: 1 })
-		).toBe('Rua Grove (O) 1');
+		).toBe('Rúa Grove (O) 1');
 		expect(formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0 })).toBeNull();
+		expect(
+			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle: 'RUA JENARO DE LA FUENTE' })
+		).toBe('Rúa Jenaro de la Fuente');
+		expect(
+			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle: 'SRUA POLICARPO SANZ' })
+		).toBe('Rúa Policarpo Sanz');
 	});
 
 	it('añade https a la web', () => {

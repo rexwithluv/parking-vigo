@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { directionsUrl, LEVEL_LABEL, levelOf, type Parking } from '@/parkings';
+	import { directionsUrl, LEVEL_LABEL, levelOf, type Level, type Parking } from '@/parkings';
 
 	let { parking, now }: { parking: Parking; now: Date } = $props();
 
@@ -12,113 +12,103 @@
 		live?.updatedAt ? Math.floor((now.getTime() - live.updatedAt.getTime()) / 60_000) : 0
 	);
 
-	const stripe: Record<string, string> = {
-		free: 'bg-green-500',
-		busy: 'bg-yellow-400',
-		'almost-full': 'bg-orange-500',
-		full: 'bg-red-600',
-		unknown: 'bg-gray-300 dark:bg-gray-600'
+	// Clases completas (Tailwind solo genera las que ve escritas enteras)
+	const text: Record<Level, string> = {
+		free: 'text-free',
+		busy: 'text-busy',
+		'almost-full': 'text-almost',
+		full: 'text-full',
+		unknown: 'text-muted'
 	};
-	const number: Record<string, string> = {
-		free: 'text-green-700 dark:text-green-400',
-		busy: 'text-yellow-700 dark:text-yellow-300',
-		'almost-full': 'text-orange-700 dark:text-orange-400',
-		full: 'text-red-700 dark:text-red-400',
-		unknown: 'text-gray-500'
+	const bar: Record<Level, string> = {
+		free: 'bg-free-bar',
+		busy: 'bg-busy-bar',
+		'almost-full': 'bg-almost-bar',
+		full: 'bg-full-bar',
+		unknown: 'bg-track'
 	};
 </script>
 
-<article
-	class="relative overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700"
->
-	<div class="absolute inset-y-0 left-0 w-2 {stripe[level]}" aria-hidden="true"></div>
-
-	<div class="flex items-start gap-4 py-4 pr-4 pl-6">
-		<div class="min-w-0 flex-grow">
-			<h3 class="text-lg leading-tight font-semibold text-gray-900 dark:text-gray-50">
-				{parking.name}
-			</h3>
-
-			{#if live}
-				<p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
-					<span class="font-medium {number[level]}">{LEVEL_LABEL[level]}</span>
-					· {live.occupancy}% ocupado
-				</p>
-
-				<div
-					class="mt-2 h-2 w-full max-w-xs overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
-					role="meter"
-					aria-label="Ocupación"
-					aria-valuemin="0"
-					aria-valuemax="100"
-					aria-valuenow={live.occupancy}
-					aria-valuetext="{live.occupancy}% ocupado"
-				>
-					<div class="h-full rounded-full {stripe[level]}" style="width: {live.occupancy}%"></div>
-				</div>
-
-				{#if staleMinutes >= 30}
-					<p class="mt-2 text-xs text-orange-700 dark:text-orange-400">
-						Este parking no se actualiza desde hace {staleMinutes >= 120
-							? `${Math.floor(staleMinutes / 60)} horas`
-							: `${staleMinutes} min`}
-					</p>
-				{/if}
+<article class="flex flex-col gap-2.5 rounded-[18px] border border-line bg-card px-[18px] py-4">
+	<div class="flex items-start justify-between gap-3">
+		<div class="min-w-0">
+			<h3 class="font-display text-[21px] leading-tight font-semibold">{parking.name}</h3>
+			{#if parking.address}
+				<p class="mt-0.5 text-[13px] text-muted">{parking.address}</p>
 			{/if}
 		</div>
 
-		<div class="flex-shrink-0 text-right">
-			{#if live}
-				<p class="text-3xl leading-none font-extrabold {number[level]}">{live.free}</p>
-				<p class="mt-1 text-xs text-gray-600 dark:text-gray-400">
-					libres de {live.total}
-				</p>
-			{:else}
-				<p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Sin datos en tiempo real</p>
-			{/if}
-		</div>
+		{#if live}
+			<div class="shrink-0 text-right">
+				<p class="font-display text-4xl leading-none font-bold {text[level]}">{live.free}</p>
+				<p class="mt-0.5 text-xs text-muted">libres de {live.total}</p>
+			</div>
+		{/if}
 	</div>
 
-	<div
-		class="flex flex-wrap items-start gap-x-4 gap-y-2 border-t border-gray-100 py-2 pr-4 pl-6 text-sm dark:border-gray-700"
-	>
+	{#if live}
+		<div
+			class="h-2.5 overflow-hidden rounded-full bg-track"
+			role="meter"
+			aria-label="Ocupación de {parking.name}"
+			aria-valuemin="0"
+			aria-valuemax="100"
+			aria-valuenow={live.occupancy}
+			aria-valuetext="{live.occupancy} % ocupado"
+		>
+			<div class="h-full rounded-full {bar[level]}" style="width: {live.occupancy}%"></div>
+		</div>
+	{/if}
+
+	<div class="-my-2 flex items-center justify-between gap-3 text-[13px]">
+		{#if live}
+			<span class="font-semibold {text[level]}"
+				>{LEVEL_LABEL[level]} · {live.occupancy} % ocupado</span
+			>
+		{:else}
+			<span class="text-muted">Sin datos en tiempo real</span>
+		{/if}
 		<a
 			href={directionsUrl(parking)}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="font-medium text-red-700 underline-offset-2 hover:underline dark:text-red-400"
+			class="inline-flex min-h-11 shrink-0 items-center font-semibold"
 		>
 			Cómo llegar<span class="sr-only"> a {parking.name} (se abre en Google Maps)</span>
 		</a>
-
-		{#if hasDetails}
-			<details class="group w-full sm:w-auto sm:flex-grow">
-				<summary
-					class="cursor-pointer text-gray-600 select-none hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
-				>
-					Dirección y contacto
-				</summary>
-				<dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-gray-700 dark:text-gray-300">
-					{#if parking.address}
-						<dt class="text-gray-500 dark:text-gray-400">Dirección</dt>
-						<dd>{parking.address}</dd>
-					{/if}
-					{#if parking.phone}
-						<dt class="text-gray-500 dark:text-gray-400">Teléfono</dt>
-						<dd>
-							<a class="underline" href="tel:{parking.phone}">{parking.phone}</a>
-						</dd>
-					{/if}
-					{#if parking.web}
-						<dt class="text-gray-500 dark:text-gray-400">Web</dt>
-						<dd class="truncate">
-							<a class="underline" href={parking.web} target="_blank" rel="noopener noreferrer"
-								>{parking.web.replace(/^https?:\/\//, '')}</a
-							>
-						</dd>
-					{/if}
-				</dl>
-			</details>
-		{/if}
 	</div>
+
+	{#if live && staleMinutes >= 30}
+		<p class="text-[13px] text-almost">
+			Este parking no se actualiza desde hace {staleMinutes >= 120
+				? `${Math.floor(staleMinutes / 60)} horas`
+				: `${staleMinutes} min`}.
+		</p>
+	{/if}
+
+	{#if hasDetails}
+		<details class="-mt-2 -mb-3 text-[13px] text-muted">
+			<summary class="flex min-h-11 cursor-pointer items-center font-medium text-ink select-none">
+				Dirección y contacto
+			</summary>
+			<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pb-1">
+				{#if parking.address}
+					<dt>Dirección</dt>
+					<dd class="text-ink">{parking.address}</dd>
+				{/if}
+				{#if parking.phone}
+					<dt>Teléfono</dt>
+					<dd><a href="tel:{parking.phone}">{parking.phone}</a></dd>
+				{/if}
+				{#if parking.web}
+					<dt>Web</dt>
+					<dd class="truncate">
+						<a href={parking.web} target="_blank" rel="noopener noreferrer"
+							>{parking.web.replace(/^https?:\/\//, '')}</a
+						>
+					</dd>
+				{/if}
+			</dl>
+		</details>
+	{/if}
 </article>

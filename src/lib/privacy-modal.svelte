@@ -20,29 +20,27 @@
 	bind:this={dialog}
 	onclick={onBackdropClick}
 	aria-labelledby="privacy-title"
-	class="m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-gray-900/60 backdrop:backdrop-blur-sm dark:bg-gray-800"
+	class="m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-[18px] border border-line bg-card p-0 text-ink backdrop:bg-black/50"
 >
 	<div class="p-6">
-		<h2 id="privacy-title" class="mb-4 text-2xl font-bold text-gray-900 dark:text-white">
-			Privacidad y Datos
-		</h2>
+		<h2 id="privacy-title" class="mb-4 font-display text-2xl font-bold">Privacidad y Datos</h2>
 
-		<div class="space-y-4 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+		<div class="space-y-4 text-sm leading-relaxed text-muted">
 			<p>
-				<strong class="text-gray-800 underline dark:text-gray-100">Cero rastreo:</strong>
+				<strong class="text-ink">Cero rastreo:</strong>
 				Esta aplicación no utiliza cookies, no requiere registro y no almacena ningún dato personal de
 				sus usuarios.
 			</p>
 
 			<p>
-				<strong class="text-gray-800 underline dark:text-gray-100">Origen de los datos:</strong>
+				<strong class="text-ink">Origen de los datos:</strong>
 				La información mostrada proviene de las APIs públicas de
 				<strong>Datos Abertos del Concello de Vigo</strong>. Esta app solo actúa como un visor
 				amigable para facilitar la consulta.
 			</p>
 
 			<p>
-				<strong class="text-gray-800 underline dark:text-gray-100">Infraestructura:</strong>
+				<strong class="text-ink">Infraestructura:</strong>
 				El proveedor de hosting puede registrar la dirección IP de forma técnica para prevenir ataques
 				o errores, pero nosotros no tenemos acceso ni interés en procesar esa información para identificarte.
 			</p>
@@ -52,7 +50,7 @@
 				tienes dudas, puedes contactarme
 				<a
 					href="https://rexwithluv.dev"
-					class="text-red-700 underline transition-colors hover:text-red-600 dark:text-red-400"
+					class="font-semibold"
 					target="_blank"
 					rel="noopener noreferrer"
 				>
@@ -64,7 +62,7 @@
 		<button
 			type="button"
 			onclick={close}
-			class="mt-6 w-full cursor-pointer rounded-xl bg-gray-900 px-4 py-3 font-bold text-white transition-colors hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
+			class="mt-6 min-h-11 w-full cursor-pointer rounded-xl bg-ink px-4 py-3 font-semibold text-bg"
 		>
 			Entendido
 		</button>

@@ -73,10 +73,28 @@ function isFiniteNumber(value: unknown): value is number {
 	return typeof value === 'number' && Number.isFinite(value);
 }
 
+// Palabras que van en minúscula dentro de un nombre de calle (salvo al principio)
+const LOWER_WORDS = new Set([
+	'de',
+	'del',
+	'la',
+	'las',
+	'los',
+	'el',
+	'da',
+	'do',
+	'das',
+	'dos',
+	'y',
+	'e'
+]);
+
 function capitalize(s: string): string {
 	return s
 		.toLocaleLowerCase('es-ES')
-		.replace(/(^|[\s(/-])(\p{L})/gu, (_, p, l) => p + l.toUpperCase());
+		.replace(/(^|[\s(/-])(\p{L}+)/gu, (match, sep: string, word: string, offset: number) =>
+			offset > 0 && LOWER_WORDS.has(word) ? match : sep + word[0].toUpperCase() + word.slice(1)
+		);
 }
 
 export function formatAddress(info: ParkingInfoDto): string | null {
@@ -84,7 +102,8 @@ export function formatAddress(info: ParkingInfoDto): string | null {
 	if (!street) return null;
 	const number = text(info.numero);
 	const cp = text(info.codigo_postal);
-	let address = capitalize(street);
+	// Las calles llegan sin tilde ("RUA AREAL") y alguna con errata ("SRUA"): «Rúa» es como se escriben
+	let address = capitalize(street).replace(/^S?rua\b/i, 'Rúa');
 	if (number && number !== '0') address += ` ${number}`;
 	if (cp) address += `, ${cp}`;
 	return address;
@@ -165,7 +184,7 @@ export function levelOf(live: LiveData | null): Level {
 
 export const LEVEL_LABEL: Record<Level, string> = {
 	free: 'Con sitio',
-	busy: 'Bastante ocupado',
+	busy: 'Se llena',
 	'almost-full': 'Casi lleno',
 	full: 'Lleno',
 	unknown: 'Sin datos'

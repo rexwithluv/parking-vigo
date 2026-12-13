@@ -105,94 +105,85 @@
 	/>
 </svelte:head>
 
-<div class="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900">
-	<header class="px-4 pt-6 pb-4 text-center md:pt-10">
-		<h1
-			class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl dark:text-white"
-		>
-			Plazas Libres en Parkings de Vigo
-		</h1>
-
-		<p class="mt-3 text-lg font-medium text-gray-700 dark:text-gray-300" aria-live="polite">
-			{#if isLoading}
-				Cargando datos…
-			{:else if lastUpdate}
-				Datos de las {timeFormat.format(lastUpdate)}
-				<span class="text-gray-500 dark:text-gray-400">({relative(lastUpdate)})</span>
-			{:else}
-				Sin datos en tiempo real ahora mismo
-			{/if}
-		</p>
-
-		<p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-			Hecho con <span class="text-red-600 dark:text-red-400">&lt;3</span> por
-			<a
-				href="https://rexwithluv.dev"
-				class="text-red-700 underline hover:text-red-600 dark:text-red-400 dark:hover:text-red-300"
+<div class="flex min-h-screen flex-col">
+	<main
+		class="mx-auto flex w-full max-w-5xl flex-grow flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 sm:pt-14"
+	>
+		<header class="flex flex-col gap-2">
+			<p class="text-[13px] font-semibold tracking-[0.12em] text-accent uppercase">
+				Vigo · plazas libres
+			</p>
+			<h1 class="font-display text-[38px] leading-[1.05] font-bold sm:text-[52px]">
+				¿Hay sitio para aparcar?
+			</h1>
+			<svg
+				aria-hidden="true"
+				width="140"
+				height="14"
+				viewBox="0 0 140 14"
+				fill="none"
+				class="stroke-accent"
+				stroke-width="2.5"
+				stroke-linecap="round"
+				><path d="M2 7c9-7 18-7 27 0s18 7 27 0 18-7 27 0 18 7 27 0 18-7 27 0" /></svg
 			>
-				@rexwithluv
-			</a>
-		</p>
-	</header>
+			<p class="text-[15px] leading-normal text-muted" aria-live="polite">
+				{#if isLoading}
+					Cargando datos…
+				{:else if lastUpdate}
+					Datos de las {timeFormat.format(lastUpdate)}, {relative(lastUpdate)}. Se actualizan solos
+					cada minuto.
+				{:else}
+					Ahora mismo no llegan datos en tiempo real.
+				{/if}
+			</p>
+		</header>
 
-	<main class="mx-auto w-full max-w-4xl flex-grow px-4 pb-10">
 		{#if liveError}
-			<p
-				role="alert"
-				class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200 dark:bg-red-950 dark:text-red-200 dark:ring-red-900"
-			>
+			<p role="alert" class="rounded-2xl border border-full-bar bg-card p-4 text-sm">
 				No se han podido actualizar los datos del Concello. {live.length > 0
 					? 'Se muestran los últimos que llegaron;'
 					: ''} lo vuelvo a intentar en un minuto.
 			</p>
 		{:else if stale}
-			<p
-				role="status"
-				class="mb-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-900 ring-1 ring-yellow-200 dark:bg-yellow-950 dark:text-yellow-100 dark:ring-yellow-900"
-			>
+			<p role="status" class="rounded-2xl border border-busy-bar bg-card p-4 text-sm">
 				El Concello lleva un rato sin publicar datos nuevos, así que la ocupación real puede ser
 				distinta.
 			</p>
 		{/if}
 
-		<div
-			class="mb-4 flex flex-wrap items-center justify-end gap-3 text-sm text-gray-700 dark:text-gray-300"
-		>
-			<label class="inline-flex cursor-pointer items-center gap-2">
-				<input type="checkbox" bind:checked={showWithoutData} class="h-4 w-4 rounded" />
-				Ver también los parkings sin datos en tiempo real
-			</label>
-		</div>
+		<label class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 self-start text-sm">
+			<input type="checkbox" bind:checked={showWithoutData} class="h-5 w-5 accent-free-bar" />
+			Ver también los parkings sin datos en tiempo real
+		</label>
 
 		{#if isLoading}
-			<ul class="space-y-3" aria-hidden="true">
+			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
 				{#each { length: 6 }, i (i)}
-					<li class="h-28 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-800"></li>
+					<li class="h-36 animate-pulse rounded-[18px] bg-track"></li>
 				{/each}
 			</ul>
 		{:else}
 			<h2 class="sr-only">Parkings con datos en tiempo real</h2>
 			{#if withData.length > 0}
-				<ul class="space-y-3">
+				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each withData as parking (parking.id)}
 						<li><ParkingCard {parking} {now} /></li>
 					{/each}
 				</ul>
 			{:else}
-				<p class="text-center text-gray-600 dark:text-gray-400">
-					Ahora mismo ningún parking está publicando su ocupación.
-				</p>
+				<p class="text-muted">Ahora mismo ningún parking está publicando su ocupación.</p>
 			{/if}
 
 			{#if showWithoutData && withoutData.length > 0}
-				<h2 class="mt-10 mb-1 text-xl font-bold text-gray-900 dark:text-white">
-					Sin datos en tiempo real
-				</h2>
-				<p class="mb-3 text-sm text-gray-600 dark:text-gray-400">
-					Estos {withoutData.length} parkings no publican su ocupación, pero aquí tienes cómo llegar y
-					cómo contactar con ellos.
-				</p>
-				<ul class="space-y-3">
+				<div class="mt-6">
+					<h2 class="font-display text-2xl font-bold">Sin datos en tiempo real</h2>
+					<p class="mt-1 text-sm text-muted">
+						Estos {withoutData.length} parkings no publican su ocupación, pero aquí tienes cómo llegar
+						y cómo contactar con ellos.
+					</p>
+				</div>
+				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each withoutData as parking (parking.id)}
 						<li><ParkingCard {parking} {now} /></li>
 					{/each}
