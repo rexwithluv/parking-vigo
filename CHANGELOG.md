@@ -1,0 +1,31 @@
+# Novedades
+
+## 1.0.0 (2026-12-13)
+
+### Novedades
+
+* add 128px icon ([22a9cd8](https://github.com/rexwithluv/parking-vigo/commit/22a9cd8a4f493b44d894599a0481cd60b9399e34))
+* add all parkings ([ee3a1d5](https://github.com/rexwithluv/parking-vigo/commit/ee3a1d58c06f10132b539ce0080062cdc08ec383))
+* add checkbox to see or hide parkings without live data ([5e03b11](https://github.com/rexwithluv/parking-vigo/commit/5e03b118ae3411bd2d5dddedef5410004d1f06ff))
+* add checkbox to see parking details ([ff915f1](https://github.com/rexwithluv/parking-vigo/commit/ff915f1103a4455cada4706c401a3ad6e4045652))
+* add color to cards based on parking occupancy ([e2b5114](https://github.com/rexwithluv/parking-vigo/commit/e2b511429971a5b258f6b2483f7c6f8a20064b69))
+* add favicon ([ab78d30](https://github.com/rexwithluv/parking-vigo/commit/ab78d309a8c774cbfbd5cc50e18685eadc8831d4))
+* add k8s support ([55e89ea](https://github.com/rexwithluv/parking-vigo/commit/55e89ea5dc9808a3bd94eb02fc67d04e32df621f))
+* add privacy modal ([29c01fe](https://github.com/rexwithluv/parking-vigo/commit/29c01fe0b3eebf2b1627cb840d0d9b43f7c4899f))
+* add pwa support ([b9b23e8](https://github.com/rexwithluv/parking-vigo/commit/b9b23e8f2fb83db57edae7c91ea42046ba32561a))
+* hide "ocupacion" and "plazas libres" in parkings without data ([4021178](https://github.com/rexwithluv/parking-vigo/commit/40211786fa338f80946cf0bb8a79c6e9b88cecc5))
+* move footer and privacy modal to separated components ([1e4211e](https://github.com/rexwithluv/parking-vigo/commit/1e4211e585ad9814128ac60d887ba18ed507b5d6))
+* remove Vialia's parking ban ([e146c31](https://github.com/rexwithluv/parking-vigo/commit/e146c317d27e9702d7e4c9d2c49f9ee4faadb1b1))
+* tarjetas más claras, modo oscuro y avisos de datos ([cf0394f](https://github.com/rexwithluv/parking-vigo/commit/cf0394ffc1567adf117c161c25df4a143ca7ab47))
+* update parking availability every 60s ([549e407](https://github.com/rexwithluv/parking-vigo/commit/549e407704913a7dae563c70ca5ad034f8c4a266))
+
+### Arreglos
+
+* avoid duplicate parking card ([6b24390](https://github.com/rexwithluv/parking-vigo/commit/6b24390c4ad89d4d0fe0ebaf9719c5b0a6e37fa8))
+* base path get from VITE_ENVIRONMENT env ([d808057](https://github.com/rexwithluv/parking-vigo/commit/d80805700c30d718cbb77799e6a362cb67c6443c))
+* favicon ([4bfcf03](https://github.com/rexwithluv/parking-vigo/commit/4bfcf0380c96a2626f3ec75ce83a1d17e3636c54))
+* invalid date in last api update ([7504ead](https://github.com/rexwithluv/parking-vigo/commit/7504ead88e2258fda39113bdc184a4d525ee778c))
+* juntar los parkings por id en vez de por nombre ([0b7636a](https://github.com/rexwithluv/parking-vigo/commit/0b7636a65c55d72a8efab3bca589676df9a2abe8))
+* quitar el modo sin conexión ([576d1b2](https://github.com/rexwithluv/parking-vigo/commit/576d1b212de4edc3dc25c8e4be77d46f03e28108))
+* service worker y manifiesto bajo /parking-vigo ([ac7fa44](https://github.com/rexwithluv/parking-vigo/commit/ac7fa44e3b416942b75875b65d215228c89c9d33))
+* sw.js not found ([30485dd](https://github.com/rexwithluv/parking-vigo/commit/30485dd007457ce2e4c557fd67055dbfd9a7efa8))
