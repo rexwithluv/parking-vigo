@@ -1,29 +1,28 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { base } from '$app/paths';
 	import '../app.css';
 
-	let { children } = $props();
+	// El service worker (src/service-worker.ts) lo registra SvelteKit solo
 
-	onMount(() => {
-		if ('serviceWorker' in navigator) {
-			navigator.serviceWorker.register('sw.js');
-		}
-	});
+	let { children } = $props();
 </script>
 
 <svelte:head>
-	<link rel="manifest" href="manifest.json" />
+	<link rel="manifest" href="{base}/manifest.json" />
 
 	<link
 		rel="icon"
-		href="favicon-black.png"
+		href="{base}/favicon-black.png"
 		type="image/png"
 		media="(prefers-color-scheme: light)"
 	/>
-
-	<link rel="icon" href="favicon-white.png" type="image/png" media="(prefers-color-scheme: dark)" />
-
-	<link rel="apple-touch-icon" href="apple-touch-icon.png" type="image/png" />
+	<link
+		rel="icon"
+		href="{base}/favicon-white.png"
+		type="image/png"
+		media="(prefers-color-scheme: dark)"
+	/>
+	<link rel="apple-touch-icon" href="{base}/apple-touch-icon.png" type="image/png" />
 </svelte:head>
 
 {@render children()}
