@@ -1,0 +1,13 @@
+# Despliegue en Kubernetes. Desde la raíz del repo:
+#   kubectl apply -k .
+# La etiqueta de la imagen (k8s/deployment.yaml) la actualiza el CI tras cada release.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: parking-vigo
+
+resources:
+  - k8s/namespace.yaml
+  - k8s/deployment.yaml
+  - k8s/service.yaml
+  - k8s/ingress.yaml
+  - k8s/networkpolicies.yaml

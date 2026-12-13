@@ -1,3 +1,10 @@
 node_modules/
+build/
+.svelte-kit/
 .git*
 .prettier*
+.dockerignore
+Dockerfile
+k8s/
+kustomization.yaml
+README.md

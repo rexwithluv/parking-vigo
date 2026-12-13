@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run check
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: BASE_PATH=/parking-vigo npm run build
+
+  docker:
+    name: Imagen Docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # La misma imagen que se publicará, arrancada como en el clúster (sin root y de solo lectura)
+      - name: Build and smoke test
+        run: |
+          docker build -t parking-vigo:ci .
+          docker run -d --name web --read-only --tmpfs /tmp --tmpfs /var/cache/nginx \
+            -p 8080:8080 parking-vigo:ci
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/parking-vigo/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/parking-vigo/ | grep -q '<html lang="es-ES">'
+          curl -fsS http://127.0.0.1:8080/parking-vigo/manifest.json >/dev/null
+                    docker logs web
+
+  manifests:
+    name: Manifiestos (kustomize)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # Lo mismo que aplicará `kubectl apply -k .`
+      - name: Render with kustomize
+        run: |
+          kubectl kustomize . > /tmp/parking-vigo.yaml
+          grep -E "^kind:" /tmp/parking-vigo.yaml | sort | uniq -c

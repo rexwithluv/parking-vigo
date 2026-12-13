@@ -1,9 +1,6 @@
 import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
-const isDevelopment = process.env.VITE_ENVIRONMENT === 'development';
-const baseUrl = isDevelopment ? '/' : '/parking-vigo';
-
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	preprocess: vitePreprocess(),
@@ -18,7 +15,9 @@ const config = {
 		alias: {
 			'@/*': './src/lib/'
 		},
-		paths: { base: baseUrl, relative: false }
+		// Subruta donde se publica: vacía en local (`npm run dev`); la imagen Docker compila con
+		// BASE_PATH=/parking-vigo para servirse en rexwithluv.dev/parking-vigo.
+		paths: { base: process.env.BASE_PATH ?? '', relative: false }
 	},
 	compilerOptions: { runes: true }
 };

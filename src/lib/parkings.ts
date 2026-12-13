@@ -1,0 +1,208 @@
+// Datos abiertos del Concello de Vigo (https://datos.vigo.org)
+export const LIVE_URL = 'https://datos.vigo.org/data/trafico/parkings-ocupacion.json';
+export const INFO_URL = 'https://datos.vigo.org/data/trafico/aparcamientos-od.json';
+
+/** Ocupación en tiempo real (solo unos pocos parkings la publican). */
+export interface LiveParkingDto {
+	id: number;
+	id_parking: number;
+	nombre: string;
+	fechahora: string;
+	plazaslibres: number;
+	totalplazas: number;
+	ocupacion: number;
+	lat: number;
+	lon: number;
+}
+
+/** Listado general de parkings, con dirección y contacto pero sin ocupación. */
+export interface ParkingInfoDto {
+	id: number;
+	nombre: string;
+	lat: number;
+	lon: number;
+	calle?: string;
+	numero?: number | string;
+	codigo_postal?: string;
+	barrio?: string;
+	parroquia?: string;
+	telefono?: string;
+	web?: string;
+}
+
+export interface LiveData {
+	free: number;
+	total: number;
+	/** Porcentaje 0-100 */
+	occupancy: number;
+	updatedAt: Date | null;
+}
+
+export interface Parking {
+	id: number;
+	name: string;
+	lat: number;
+	lon: number;
+	address: string | null;
+	phone: string | null;
+	web: string | null;
+	live: LiveData | null;
+}
+
+export type Level = 'free' | 'busy' | 'almost-full' | 'full' | 'unknown';
+
+/**
+ * Las fechas llegan como "2026-12-13 23:13:00", en hora de Vigo y sin zona. `new Date()` no
+ * entiende ese formato en Safari, así que se pasa a ISO ("2026-12-13T23:13:00", hora local).
+ */
+export function parseApiDate(value: unknown): Date | null {
+	if (typeof value !== 'string') return null;
+	const match = value.trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)$/);
+	if (!match) return null;
+	const date = new Date(`${match[1]}T${match[2]}`);
+	return isNaN(date.getTime()) ? null : date;
+}
+
+function text(value: unknown): string | null {
+	if (value === undefined || value === null) return null;
+	const s = String(value).trim();
+	return s === '' ? null : s;
+}
+
+function isFiniteNumber(value: unknown): value is number {
+	return typeof value === 'number' && Number.isFinite(value);
+}
+
+function capitalize(s: string): string {
+	return s
+		.toLocaleLowerCase('es-ES')
+		.replace(/(^|[\s(/-])(\p{L})/gu, (_, p, l) => p + l.toUpperCase());
+}
+
+export function formatAddress(info: ParkingInfoDto): string | null {
+	const street = text(info.calle);
+	if (!street) return null;
+	const number = text(info.numero);
+	const cp = text(info.codigo_postal);
+	let address = capitalize(street);
+	if (number && number !== '0') address += ` ${number}`;
+	if (cp) address += `, ${cp}`;
+	return address;
+}
+
+export function normalizeWeb(web: unknown): string | null {
+	const s = text(web);
+	if (!s) return null;
+	return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+}
+
+function toLive(dto: LiveParkingDto): LiveData | null {
+	if (!isFiniteNumber(dto.plazaslibres) || !isFiniteNumber(dto.totalplazas)) return null;
+	const total = Math.max(0, dto.totalplazas);
+	const free = Math.min(Math.max(0, dto.plazaslibres), total);
+	const occupancy = isFiniteNumber(dto.ocupacion)
+		? Math.min(Math.max(Math.round(dto.ocupacion), 0), 100)
+		: total > 0
+			? Math.round(((total - free) / total) * 100)
+			: 0;
+	return { free, total, occupancy, updatedAt: parseApiDate(dto.fechahora) };
+}
+
+/**
+ * Junta los dos conjuntos de datos: el `id_parking` de la ocupación es el `id` del listado
+ * general, así que cada parking sale una sola vez y con su dirección y contacto.
+ */
+export function mergeParkings(live: LiveParkingDto[], info: ParkingInfoDto[]): Parking[] {
+	const byId = new Map<number, Parking>();
+
+	for (const i of info) {
+		if (!isFiniteNumber(i.id) || byId.has(i.id)) continue;
+		byId.set(i.id, {
+			id: i.id,
+			name: text(i.nombre) ?? 'Parking sin nombre',
+			lat: i.lat,
+			lon: i.lon,
+			address: formatAddress(i),
+			phone: text(i.telefono),
+			web: normalizeWeb(i.web),
+			live: null
+		});
+	}
+
+	for (const l of live) {
+		const id = isFiniteNumber(l.id_parking) ? l.id_parking : null;
+		const data = toLive(l);
+		const existing = id !== null ? byId.get(id) : undefined;
+		if (existing) {
+			// El nombre del feed en tiempo real es más claro ("Parking Urzáiz" frente a "Urzáiz")
+			existing.name = text(l.nombre) ?? existing.name;
+			existing.live = data;
+		} else {
+			const key = id ?? -(byId.size + 1);
+			byId.set(key, {
+				id: key,
+				name: text(l.nombre) ?? 'Parking sin nombre',
+				lat: l.lat,
+				lon: l.lon,
+				address: null,
+				phone: null,
+				web: null,
+				live: data
+			});
+		}
+	}
+
+	return [...byId.values()];
+}
+
+export function levelOf(live: LiveData | null): Level {
+	if (!live) return 'unknown';
+	if (live.free === 0 || live.occupancy >= 98) return 'full';
+	if (live.occupancy > 85) return 'almost-full';
+	if (live.occupancy > 60) return 'busy';
+	return 'free';
+}
+
+export const LEVEL_LABEL: Record<Level, string> = {
+	free: 'Con sitio',
+	busy: 'Bastante ocupado',
+	'almost-full': 'Casi lleno',
+	full: 'Lleno',
+	unknown: 'Sin datos'
+};
+
+/** La lectura más reciente entre todos los parkings. */
+export function latestUpdate(parkings: Parking[]): Date | null {
+	let latest: Date | null = null;
+	for (const p of parkings) {
+		const d = p.live?.updatedAt;
+		if (d && (!latest || d > latest)) latest = d;
+	}
+	return latest;
+}
+
+/** Datos con más de `maxMinutes` de antigüedad: el Concello ha dejado de actualizarlos. */
+export function isStale(date: Date | null, now: Date, maxMinutes = 20): boolean {
+	if (!date) return false;
+	return now.getTime() - date.getTime() > maxMinutes * 60_000;
+}
+
+export type SortMode = 'name' | 'free';
+
+export function sortParkings(parkings: Parking[], mode: SortMode): Parking[] {
+	const byName = (a: Parking, b: Parking) => a.name.localeCompare(b.name, 'es-ES');
+	if (mode === 'name') return [...parkings].sort(byName);
+	return [...parkings].sort((a, b) => (b.live?.free ?? -1) - (a.live?.free ?? -1) || byName(a, b));
+}
+
+export function directionsUrl(p: Pick<Parking, 'lat' | 'lon'>): string {
+	return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+}
+
+export async function fetchJsonArray<T>(url: string, signal?: AbortSignal): Promise<T[]> {
+	const response = await fetch(url, { signal, cache: 'no-store' });
+	if (!response.ok) throw new Error(`${url} respondió ${response.status}`);
+	const data: unknown = await response.json();
+	if (!Array.isArray(data)) throw new Error(`${url} no devolvió una lista`);
+	return data as T[];
+}

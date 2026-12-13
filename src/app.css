@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
 	--color-primary-50: #fff5f2;
 	--color-primary-100: #fff1ee;
@@ -27,8 +25,8 @@
 }
 
 @layer base {
-	/* disable chrome cancel button */
-	input[type='search']::-webkit-search-cancel-button {
-		display: none;
+	/* El modo oscuro sigue el del sistema (variante dark: de Tailwind, por prefers-color-scheme) */
+	:root {
+		color-scheme: light dark;
 	}
 }

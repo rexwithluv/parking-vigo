@@ -9,18 +9,56 @@ Una aplicación web para consultar la ocupación y el número de plazas libres e
 
 El proyecto está desplegado y es accesible en la siguiente URL -> **[https://rexwithluv.dev/parking-vigo](https://rexwithluv.dev/parking-vigo)**
 
+## Qué hace
+
+- Muestra las plazas libres y la ocupación de los parkings que publican datos en tiempo real, con un color y un texto según lo lleno que esté (no solo el color).
+- Junta los dos conjuntos de datos del Concello (`parkings-ocupacion.json` y `aparcamientos-od.json`) por su identificador, así que cada parking sale una sola vez y con su dirección, teléfono y web.
+- Botón **Cómo llegar** en cada parking, que abre la ruta en Google Maps.
+- Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.
+- Se actualiza cada minuto (y deja de pedir datos con la pestaña en segundo plano).
+- Modo oscuro según el sistema y se puede instalar en el móvil como app (PWA). Sin modo sin conexión a propósito: sin red, la ocupación de hace un rato engaña más que ayuda.
+
 ## Uso y Desarrollo
 
-### Levantar en local (Modo Desarrollo)
-
-Ejecuta el servidor de desarrollo con Hot Reload / Live Reload:
+Necesitas Node 24 (`.nvmrc`).
 
 ```bash
+npm ci
 npm run dev
 ```
 
-La aplicación estará disponible en `http://localhost:5173/parking-vigo`.
+La aplicación estará disponible en `http://localhost:5173`. Antes de subir cambios:
+
+```bash
+npm run lint && npm run check && npm test
+```
+
+## Despliegue
+
+Cada push a `main` (normalmente al fusionar una PR) lanza `.github/workflows/release.yaml`:
+
+1. Comprueba lint, tipos y tests.
+2. **semantic-release** calcula la versión a partir de los [Conventional Commits](https://www.conventionalcommits.org/es/) (`feat` → minor, `fix`/`perf` → patch), actualiza el `CHANGELOG.md` y crea el release en GitHub.
+3. Publica la imagen `ghcr.io/rexwithluv/parking-vigo:<versión>` (y `latest`).
+4. Actualiza la etiqueta de la imagen en `k8s/deployment.yaml` con un commit del bot.
+
+Después, en el clúster:
+
+```bash
+git pull
+kubectl apply -k .
+```
+
+La imagen compila la web con `BASE_PATH=/parking-vigo` y la sirve con nginx sin root en el puerto 8080, así que el Ingress no necesita quitar el prefijo. Para probarla en local:
+
+```bash
+docker build -t parking-vigo .
+docker run --rm -p 8080:8080 parking-vigo
+```
+
+Y abre `http://localhost:8080/parking-vigo/`.
 
 ## Roadmap
 
-- Mostrar un mapa al usuario (si fuera posible, en tiempo real) que permita ver los parkings directamente y su ocupación usando el sistema de colores.
+- Mapa opcional con los parkings y su ocupación, como complemento a la lista (no en su lugar: la lista con "Cómo llegar" sirve también a quien no se orienta bien con mapas).
+- Ordenar por cercanía usando la ubicación del dispositivo.
