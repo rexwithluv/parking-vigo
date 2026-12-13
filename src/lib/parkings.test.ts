@@ -7,7 +7,7 @@ import {
 	mergeParkings,
 	normalizeWeb,
 	parseApiDate,
-	sortParkings,
+	sortByName,
 	type LiveParkingDto,
 	type ParkingInfoDto
 } from './parkings';
@@ -145,10 +145,9 @@ describe('latestUpdate / isStale', () => {
 	});
 });
 
-describe('sortParkings', () => {
-	it('ordena por nombre o por plazas libres', () => {
+describe('sortByName', () => {
+	it('ordena por nombre', () => {
 		const merged = mergeParkings(live, info);
-		expect(sortParkings(merged, 'name').map((p) => p.id)).toEqual([4750, 4756, 4483]);
-		expect(sortParkings(merged, 'free').map((p) => p.id)).toEqual([4483, 4756, 4750]);
+		expect(sortByName(merged).map((p) => p.id)).toEqual([4750, 4756, 4483]);
 	});
 });

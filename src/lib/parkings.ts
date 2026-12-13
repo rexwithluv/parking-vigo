@@ -187,12 +187,10 @@ export function isStale(date: Date | null, now: Date, maxMinutes = 20): boolean 
 	return now.getTime() - date.getTime() > maxMinutes * 60_000;
 }
 
-export type SortMode = 'name' | 'free';
-
-export function sortParkings(parkings: Parking[], mode: SortMode): Parking[] {
-	const byName = (a: Parking, b: Parking) => a.name.localeCompare(b.name, 'es-ES');
-	if (mode === 'name') return [...parkings].sort(byName);
-	return [...parkings].sort((a, b) => (b.live?.free ?? -1) - (a.live?.free ?? -1) || byName(a, b));
+// Siempre por nombre. Ordenar por plazas libres en número absoluto premia a los parkings grandes;
+// cuando haya ubicación, la alternativa útil será ordenar por cercanía.
+export function sortByName(parkings: Parking[]): Parking[] {
+	return [...parkings].sort((a, b) => a.name.localeCompare(b.name, 'es-ES'));
 }
 
 export function directionsUrl(p: Pick<Parking, 'lat' | 'lon'>): string {
