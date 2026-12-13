@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.1.0](https://github.com/rexwithluv/parking-vigo/compare/v1.0.1...v1.1.0) (2026-12-13)
+
+### Novedades
+
+* nuevo estilo «Ría», cálido y con identidad propia ([0cab69b](https://github.com/rexwithluv/parking-vigo/commit/0cab69b8ea8c4690df44de126e0bd3c4ea6ba19b))
+
 ## [1.0.1](https://github.com/rexwithluv/parking-vigo/compare/v1.0.0...v1.0.1) (2026-12-13)
 
 ### Arreglos
