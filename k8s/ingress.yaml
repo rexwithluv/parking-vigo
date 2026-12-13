@@ -1,37 +1,35 @@
+# rexwithluv.dev/parking-vigo (y www.): solo se reclama /parking-vigo, sin tocar nada más del
+# dominio principal. La imagen ya sirve la app en esa subruta, así que no hace falta quitar el
+# prefijo con un Middleware de Traefik.
+# TLS: el mismo patrón que las demás apps (router.tls sin cert-manager).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   namespace: parking-vigo
-  name: parking-vigo-ingress
+  name: ingress
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: 'true'
-    traefik.ingress.kubernetes.io/router.middlewares: parking-vigo-parking-vigo-strip-prefix@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
-    - host: 'rexwithluv.dev'
+    - host: rexwithluv.dev
       http:
         paths:
           - pathType: Prefix
             path: /parking-vigo
             backend:
               service:
-                name: parking-vigo-service
+                name: service
                 port:
                   number: 80
-    - host: 'www.rexwithluv.dev'
+    - host: www.rexwithluv.dev
       http:
         paths:
           - pathType: Prefix
             path: /parking-vigo
             backend:
               service:
-                name: parking-vigo-service
+                name: service
                 port:
                   number: 80
-  tls:
-    - hosts:
-        - 'rexwithluv.dev'
-        - 'www.rexwithluv.dev'
-      secretName: rexwithluv-tls

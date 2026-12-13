@@ -2,10 +2,11 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   namespace: parking-vigo
-  name: parking-vigo-deployment
+  name: parking-vigo
   labels:
     app: parking-vigo
 spec:
+  # Web estática: los datos los pide cada navegador directamente al Concello
   replicas: 1
   selector:
     matchLabels:
@@ -16,21 +17,46 @@ spec:
         app: parking-vigo
     spec:
       containers:
-        - name: parking-vigo-frontend
+        - name: parking-vigo
+          # La etiqueta la actualiza el CI tras cada release
           image: ghcr.io/rexwithluv/parking-vigo:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 80
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /parking-vigo/
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 10
           livenessProbe:
             httpGet:
-              path: /
-              port: 80
-            initialDelaySeconds: 10
-            periodSeconds: 10
+              path: /parking-vigo/
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 30
           resources:
             requests:
-              memory: '64Mi'
-              cpu: '50m'
+              memory: '16Mi'
+              cpu: '10m'
             limits:
-              memory: '128Mi'
-              cpu: '100m'
+              memory: '64Mi'
+              cpu: '200m'
+          securityContext:
+            # Usuario "nginx" de la imagen sin privilegios, en número (runAsNonRoot no acepta nombres)
+            runAsUser: 101
+            runAsGroup: 101
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            # nginx necesita escribir su caché y su pid; el resto del sistema es de solo lectura
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /var/cache/nginx
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}

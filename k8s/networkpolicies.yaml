@@ -1,0 +1,26 @@
+# Todo el tráfico de entrada al namespace está prohibido salvo el de Traefik hacia la web.
+# Es la misma etiqueta de Traefik que usa puntada (kube-system, app.kubernetes.io/name: traefik).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  namespace: parking-vigo
+  name: default-deny-ingress
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  namespace: parking-vigo
+  name: allow-traefik
+spec:
+  podSelector:
+    matchLabels: { app: parking-vigo }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: traefik }
