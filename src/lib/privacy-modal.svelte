@@ -41,8 +41,16 @@
 
 			<p>
 				<strong class="text-ink">Infraestructura:</strong>
-				El proveedor de hosting puede registrar la dirección IP de forma técnica para prevenir ataques
-				o errores, pero nosotros no tenemos acceso ni interés en procesar esa información para identificarte.
+				El servidor que aloja la web no guarda registros de visitas. Los datos de los parkings los pide
+				tu navegador directamente a datos.vigo.org, así que el Concello ve esa petición como con cualquier
+				otra web suya.
+			</p>
+
+			<p>
+				<strong class="text-ink">Mapa:</strong>
+				Solo si abres la vista de mapa, tu navegador descarga las imágenes del mapa de los servidores
+				de OpenStreetMap, que reciben tu dirección IP como cualquier web que visitas. La vista de lista
+				no hace esa petición.
 			</p>
 
 			<p class="pt-2 italic">

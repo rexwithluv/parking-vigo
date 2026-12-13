@@ -14,6 +14,7 @@ El proyecto está desplegado y es accesible en la siguiente URL -> **[https://re
 - Muestra las plazas libres y la ocupación de los parkings que publican datos en tiempo real, con un color y un texto según lo lleno que esté (no solo el color).
 - Junta los dos conjuntos de datos del Concello (`parkings-ocupacion.json` y `aparcamientos-od.json`) por su identificador, así que cada parking sale una sola vez y con su dirección, teléfono y web.
 - Botón **Cómo llegar** en cada parking, que abre la ruta en Google Maps.
+- Vista de **mapa (beta)** con las plazas libres de cada parking, como complemento a la lista. Usa teselas de OpenStreetMap y solo se cargan si abres el mapa.
 - Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.
 - Se actualiza cada minuto (y deja de pedir datos con la pestaña en segundo plano).
 - Modo oscuro según el sistema y se puede instalar en el móvil como app (PWA). Sin modo sin conexión a propósito: sin red, la ocupación de hace un rato engaña más que ayuda.
@@ -60,5 +61,5 @@ Y abre `http://localhost:8080/parking-vigo/`.
 
 ## Roadmap
 
-- Mapa opcional con los parkings y su ocupación, como complemento a la lista (no en su lugar: la lista con "Cómo llegar" sirve también a quien no se orienta bien con mapas).
+- Sacar el mapa de beta: valorar teselas propias o de un proveedor con mejor política de uso que los servidores de OpenStreetMap.
 - Ordenar por cercanía usando la ubicación del dispositivo.
