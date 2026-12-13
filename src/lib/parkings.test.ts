@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import {
+	formatAddress,
+	isStale,
+	latestUpdate,
+	levelOf,
+	mergeParkings,
+	normalizeWeb,
+	parseApiDate,
+	sortParkings,
+	type LiveParkingDto,
+	type ParkingInfoDto
+} from './parkings';
+
+const live: LiveParkingDto[] = [
+	{
+		fechahora: '2026-12-13 23:13:00',
+		plazaslibres: 251,
+		id_parking: 4756,
+		totalplazas: 463,
+		ocupacion: 46,
+		lon: -8.71871,
+		id: 1,
+		nombre: 'Parking Urzáiz',
+		lat: 42.23542
+	},
+	{
+		fechahora: '2026-12-13 23:10:00',
+		plazaslibres: 933,
+		id_parking: 4483,
+		totalplazas: 1074,
+		ocupacion: 14,
+		lon: -8.71,
+		id: 10,
+		nombre: 'Parking Vialia Interior',
+		lat: 42.23
+	}
+];
+
+const info: ParkingInfoDto[] = [
+	{
+		id: 4756,
+		nombre: 'Urzáiz',
+		lat: 42.2354,
+		lon: -8.7187,
+		calle: 'RUA URZAIZ',
+		numero: 0,
+		codigo_postal: '36201',
+		telefono: '986000000',
+		web: 'www.example.com'
+	},
+	{ id: 4483, nombre: 'Parking Vialia Estación de Vigo (interior)', lat: 42.23, lon: -8.71 },
+	{ id: 4750, nombre: 'Alcampo II (Avda. Madrid)', lat: 42.21, lon: -8.7, calle: 'AVDA MADRID' }
+];
+
+describe('parseApiDate', () => {
+	it('entiende el formato del Concello (también en Safari)', () => {
+		const d = parseApiDate('2026-12-13 23:13:00');
+		expect(d).not.toBeNull();
+		expect(d!.getFullYear()).toBe(2026);
+		expect(d!.getHours()).toBe(23);
+		expect(d!.getMinutes()).toBe(13);
+	});
+
+	it('devuelve null con valores raros', () => {
+		expect(parseApiDate(undefined)).toBeNull();
+		expect(parseApiDate('')).toBeNull();
+		expect(parseApiDate('ayer')).toBeNull();
+		expect(parseApiDate('2026-13-45 99:99:00')).toBeNull();
+	});
+});
+
+describe('mergeParkings', () => {
+	it('junta cada parking en tiempo real con su ficha sin duplicarlo', () => {
+		const merged = mergeParkings(live, info);
+		expect(merged).toHaveLength(3);
+
+		const urzaiz = merged.find((p) => p.id === 4756)!;
+		expect(urzaiz.name).toBe('Parking Urzáiz');
+		expect(urzaiz.live).toMatchObject({ free: 251, total: 463, occupancy: 46 });
+		expect(urzaiz.address).toBe('Rua Urzaiz, 36201');
+		expect(urzaiz.web).toBe('https://www.example.com');
+
+		const vialia = merged.filter((p) => p.name.toLowerCase().includes('vialia'));
+		expect(vialia).toHaveLength(1);
+
+		expect(merged.find((p) => p.id === 4750)!.live).toBeNull();
+	});
+
+	it('mantiene los parkings en tiempo real que no están en el listado', () => {
+		const merged = mergeParkings(live, []);
+		expect(merged).toHaveLength(2);
+		expect(merged.every((p) => p.live)).toBe(true);
+	});
+
+	it('funciona aunque falle el listado general o la ocupación', () => {
+		expect(mergeParkings([], info)).toHaveLength(3);
+		expect(mergeParkings([], [])).toHaveLength(0);
+	});
+
+	it('acota valores imposibles', () => {
+		const [p] = mergeParkings([{ ...live[0], plazaslibres: -5, ocupacion: 120 }], []);
+		expect(p.live).toMatchObject({ free: 0, occupancy: 100 });
+	});
+});
+
+describe('formatAddress / normalizeWeb', () => {
+	it('da formato a la dirección', () => {
+		expect(
+			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle: 'RUA GROVE (O)', numero: 1 })
+		).toBe('Rua Grove (O) 1');
+		expect(formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0 })).toBeNull();
+	});
+
+	it('añade https a la web', () => {
+		expect(normalizeWeb('www.alcampo.es')).toBe('https://www.alcampo.es');
+		expect(normalizeWeb('http://x.es')).toBe('http://x.es');
+		expect(normalizeWeb('')).toBeNull();
+	});
+});
+
+describe('levelOf', () => {
+	const at = (occupancy: number, free = 10) => ({ free, total: 100, occupancy, updatedAt: null });
+	it('clasifica la ocupación', () => {
+		expect(levelOf(null)).toBe('unknown');
+		expect(levelOf(at(20))).toBe('free');
+		expect(levelOf(at(70))).toBe('busy');
+		expect(levelOf(at(90))).toBe('almost-full');
+		expect(levelOf(at(99))).toBe('full');
+		expect(levelOf(at(50, 0))).toBe('full');
+	});
+});
+
+describe('latestUpdate / isStale', () => {
+	it('coge la lectura más reciente', () => {
+		const latest = latestUpdate(mergeParkings(live, info));
+		expect(latest?.getMinutes()).toBe(13);
+	});
+
+	it('avisa cuando los datos llevan tiempo sin actualizarse', () => {
+		const now = new Date('2026-12-13T23:30:00');
+		expect(isStale(new Date('2026-12-13T23:13:00'), now)).toBe(false);
+		expect(isStale(new Date('2026-12-13T22:00:00'), now)).toBe(true);
+		expect(isStale(null, now)).toBe(false);
+	});
+});
+
+describe('sortParkings', () => {
+	it('ordena por nombre o por plazas libres', () => {
+		const merged = mergeParkings(live, info);
+		expect(sortParkings(merged, 'name').map((p) => p.id)).toEqual([4750, 4756, 4483]);
+		expect(sortParkings(merged, 'free').map((p) => p.id)).toEqual([4483, 4756, 4750]);
+	});
+});
