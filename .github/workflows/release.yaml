@@ -1,20 +1,90 @@
-name: Generate Docker images
+name: Release
 
+# En cada push a main: comprobaciones, versión nueva con semantic-release (Conventional
+# Commits), imagen en GHCR y k8s/ apuntando a ella.
 on:
   push:
     branches:
       - main
+  # Para lanzarlo a mano desde Actions si algún release se queda sin salir
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint, types and tests
+        run: |
+          npm run lint
+          npm run check
+          npm test
+
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    outputs:
+      version: ${{ steps.semantic-release.outputs.new_release_version }}
+
+    steps:
+      # Lo último de main, no el commit que lanzó el workflow: si se juntan varios merges,
+      # el release que espera en cola ya incluye los commits de los anteriores y
+      # semantic-release no se niega a publicar por ir "por detrás" del remoto.
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Semantic Release
+        id: semantic-release
+        uses: cycjimmy/semantic-release-action@v4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          semantic_version: 24
+          extra_plugins: |
+            conventional-changelog-conventionalcommits@9
+            @semantic-release/changelog@6
+            @semantic-release/git@10
+
   docker:
+    needs: release
+    if: needs.release.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
 
     steps:
-      - name: Checkout repository
+      # Desde la etiqueta del release, que ya trae el CHANGELOG.md actualizado
+      - name: Checkout release tag
         uses: actions/checkout@v5
+        with:
+          ref: v${{ needs.release.outputs.version }}
 
       - name: Log in to the Container registry
         uses: docker/login-action@v3
@@ -29,14 +99,50 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=semver,pattern={{version}}
-            type=raw,value=latest,enable=${{ github.ref_name == github.event.repository.default_branch }}
+            type=raw,value=${{ needs.release.outputs.version }}
+            type=raw,value=latest
 
       - name: Build and push image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: |
-            ghcr.io/${{github.repository}}:latest
+          tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  bump-k8s:
+    needs: [release, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Update image tag
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          sed -i -E "s|(image: ${IMAGE}):[^[:space:]]+|\1:${VERSION}|" k8s/deployment.yaml
+          grep -q "image: ${IMAGE}:${VERSION}$" k8s/deployment.yaml || {
+            echo "No se encontró la línea image en k8s/deployment.yaml" >&2
+            exit 1
+          }
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          if git diff --quiet; then
+            echo "k8s ya apunta a ${VERSION}"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(k8s): deploy image ${VERSION} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
