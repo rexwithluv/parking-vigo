@@ -171,7 +171,25 @@ export function mergeParkings(live: LiveParkingDto[], info: ParkingInfoDto[]): P
 		}
 	}
 
-	return [...byId.values()];
+	const parkings = [...byId.values()];
+	dropFrozenReadings(parkings);
+	return parkings;
+}
+
+/**
+ * Horas por detrás de la lectura más reciente a partir de las que un parking se trata como «sin
+ * datos». Si uno deja de publicar pero sigue en el feed con su última lectura, no se enseñan
+ * plazas de hace horas como si fueran de ahora (entre 30 min y este límite, la tarjeta avisa).
+ */
+export const FROZEN_AFTER_HOURS = 2;
+
+function dropFrozenReadings(parkings: Parking[]): void {
+	const newest = latestUpdate(parkings);
+	if (!newest) return;
+	const limit = newest.getTime() - FROZEN_AFTER_HOURS * 3_600_000;
+	for (const p of parkings) {
+		if (p.live?.updatedAt && p.live.updatedAt.getTime() < limit) p.live = null;
+	}
 }
 
 export function levelOf(live: LiveData | null): Level {

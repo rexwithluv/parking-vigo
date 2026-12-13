@@ -98,6 +98,40 @@ describe('mergeParkings', () => {
 		expect(mergeParkings([], [])).toHaveLength(0);
 	});
 
+	it('un parking nuevo en el feed en tiempo real aparece con su ficha', () => {
+		const nuevo = { ...live[0], id_parking: 4750, nombre: 'Parking Alcampo II', id: 99 };
+		const merged = mergeParkings([...live, nuevo], info);
+		expect(merged.find((p) => p.id === 4750)).toMatchObject({
+			name: 'Parking Alcampo II',
+			address: 'Avda Madrid',
+			live: { free: 251 }
+		});
+	});
+
+	it('un parking que deja de publicar pasa a «sin datos»', () => {
+		const merged = mergeParkings([live[1]], info);
+		expect(merged.find((p) => p.id === 4756)!.live).toBeNull();
+		expect(merged.find((p) => p.id === 4483)!.live).not.toBeNull();
+	});
+
+	it('una lectura congelada hace horas se trata como «sin datos»', () => {
+		const congelado = { ...live[0], fechahora: '2026-12-13 19:00:00' };
+		const merged = mergeParkings([congelado, live[1]], info);
+		expect(merged.find((p) => p.id === 4756)!.live).toBeNull();
+		expect(merged.find((p) => p.id === 4483)!.live).not.toBeNull();
+
+		// Con una hora de retraso aún se muestra (y la tarjeta avisa de que no se actualiza)
+		const atrasado = { ...live[0], fechahora: '2026-12-13 22:30:00' };
+		expect(
+			mergeParkings([atrasado, live[1]], info).find((p) => p.id === 4756)!.live
+		).not.toBeNull();
+	});
+
+	it('si todos están igual de atrasados no se esconde ninguno', () => {
+		const viejos = live.map((l) => ({ ...l, fechahora: '2026-12-10 08:00:00' }));
+		expect(mergeParkings(viejos, info).filter((p) => p.live)).toHaveLength(2);
+	});
+
 	it('acota valores imposibles', () => {
 		const [p] = mergeParkings([{ ...live[0], plazaslibres: -5, ocupacion: 120 }], []);
 		expect(p.live).toMatchObject({ free: 0, occupancy: 100 });
