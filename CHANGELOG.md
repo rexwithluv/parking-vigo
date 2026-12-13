@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.1.1](https://github.com/rexwithluv/parking-vigo/compare/v1.1.0...v1.1.1) (2026-12-13)
+
+### Arreglos
+
+* no enseñar como actuales las lecturas congeladas ([1cfbb15](https://github.com/rexwithluv/parking-vigo/commit/1cfbb15a4acaf54ba11167574e58baa876974a01))
+
 ## [1.1.0](https://github.com/rexwithluv/parking-vigo/compare/v1.0.1...v1.1.0) (2026-12-13)
 
 ### Novedades
