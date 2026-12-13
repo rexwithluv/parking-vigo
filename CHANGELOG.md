@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.0.1](https://github.com/rexwithluv/parking-vigo/compare/v1.0.0...v1.0.1) (2026-12-13)
+
+### Arreglos
+
+* ordenar siempre por nombre ([e4a3265](https://github.com/rexwithluv/parking-vigo/commit/e4a32656b193d24b55e3bf8aa5d4d2f05884503c))
+
 ## 1.0.0 (2026-12-13)
 
 ### Novedades
