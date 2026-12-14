@@ -19,7 +19,7 @@ spec:
       containers:
         - name: parking-vigo
           # La etiqueta la actualiza el CI tras cada release
-          image: ghcr.io/rexwithluv/parking-vigo:1.4.2
+          image: ghcr.io/rexwithluv/parking-vigo:1.4.3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
