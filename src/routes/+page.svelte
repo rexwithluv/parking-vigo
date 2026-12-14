@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Footer from '@/footer.svelte';
-	import ParkingCard from '@/parking-card.svelte';
-	import ParkingMap from '@/parking-map.svelte';
-	import { favorites } from '@/favorites.svelte';
+	import Footer from '#lib/footer.svelte';
+	import ParkingCard from '#lib/parking-card.svelte';
+	import ParkingMap from '#lib/parking-map.svelte';
+	import { favorites } from '#lib/favorites.svelte.ts';
 	import {
 		fetchJsonArray,
 		INFO_URL,
@@ -14,7 +14,7 @@
 		sortByName,
 		type LiveParkingDto,
 		type ParkingInfoDto
-	} from '@/parkings';
+	} from '#lib/parkings.ts';
 
 	// El Concello publica una lectura por minuto, más o menos
 	const REFRESH_SECONDS = 60;
@@ -145,8 +145,9 @@
 				class="stroke-accent"
 				stroke-width="2.5"
 				stroke-linecap="round"
-				><path d="M2 7c9-7 18-7 27 0s18 7 27 0 18-7 27 0 18 7 27 0 18-7 27 0" /></svg
 			>
+				<path d="M2 7c9-7 18-7 27 0s18 7 27 0 18-7 27 0 18 7 27 0 18-7 27 0" />
+			</svg>
 			<p class="text-[15px] leading-normal text-muted" aria-live="polite">
 				{#if isLoading}
 					Cargando datos…
@@ -194,8 +195,10 @@
 								class="rounded-full border px-1.5 text-[11px] leading-4 font-semibold tracking-wide uppercase {view ===
 								'map'
 									? 'border-bg/60'
-									: 'border-line text-muted'}">beta</span
+									: 'border-line text-muted'}"
 							>
+								beta
+							</span>
 						{/if}
 					</button>
 				{/each}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Map as LeafletMap, LayerGroup } from 'leaflet';
-	import { directionsUrl, LEVEL_LABEL, levelOf, type Parking } from '@/parkings';
+	import { directionsUrl, LEVEL_LABEL, levelOf, type Parking } from '#lib/parkings.ts';
 
 	let { parkings }: { parkings: Parking[] } = $props();
 
