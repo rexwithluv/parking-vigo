@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.8.0](https://github.com/rexwithluv/parking-vigo/compare/v1.7.0...v1.8.0) (2026-12-14)
+
+### Novedades
+
+* elegir tema claro u oscuro ([3d940eb](https://github.com/rexwithluv/parking-vigo/commit/3d940eb63a70828964acaa85afc15d990f56d411)), closes [#20](https://github.com/rexwithluv/parking-vigo/issues/20)
+
 ## [1.7.0](https://github.com/rexwithluv/parking-vigo/compare/v1.6.0...v1.7.0) (2026-12-14)
 
 ### Novedades
