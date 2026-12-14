@@ -1,8 +1,12 @@
 <script lang="ts">
-	import { directionsUrl, LEVEL_LABEL, levelOf, type Level, type Parking } from '#lib/parkings.ts';
+	import { useI18n } from '#lib/i18n.ts';
+	import { directionsUrl, levelOf, type Level, type Parking } from '#lib/parkings.ts';
 	import { favorites } from '#lib/favorites.svelte.ts';
 
 	let { parking, now }: { parking: Parking; now: Date } = $props();
+
+	const i18n = useI18n();
+	let m = $derived(i18n.m);
 
 	let live = $derived(parking.live);
 	let level = $derived(levelOf(live));
@@ -44,7 +48,7 @@
 		{#if live}
 			<div class="shrink-0 text-right">
 				<p class="font-display text-4xl leading-none font-bold {text[level]}">{live.free}</p>
-				<p class="mt-0.5 text-xs text-muted">libres de {live.total}</p>
+				<p class="mt-0.5 text-xs text-muted">{m.freeOf(live.total)}</p>
 			</div>
 		{/if}
 	</div>
@@ -53,11 +57,11 @@
 		<div
 			class="h-2.5 overflow-hidden rounded-full bg-track"
 			role="meter"
-			aria-label="Ocupación de {parking.name}"
+			aria-label={m.occupancyOf(parking.name)}
 			aria-valuemin="0"
 			aria-valuemax="100"
 			aria-valuenow={live.occupancy}
-			aria-valuetext="{live.occupancy} % ocupado"
+			aria-valuetext={m.occupied(live.occupancy)}
 		>
 			<div class="h-full rounded-full {bar[level]}" style="width: {live.occupancy}%"></div>
 		</div>
@@ -66,10 +70,10 @@
 	<div class="-my-2 flex items-center justify-between gap-3 text-[13px]">
 		{#if live}
 			<span class="font-semibold {text[level]}">
-				{LEVEL_LABEL[level]} · {live.occupancy} % ocupado
+				{m.level[level]} · {m.occupied(live.occupancy)}
 			</span>
 		{:else}
-			<span class="text-muted">Sin datos en tiempo real</span>
+			<span class="text-muted">{m.withoutDataHeading}</span>
 		{/if}
 		<a
 			href={directionsUrl(parking)}
@@ -77,15 +81,13 @@
 			rel="noopener noreferrer"
 			class="inline-flex min-h-11 shrink-0 items-center font-semibold underline decoration-1 underline-offset-4"
 		>
-			Cómo llegar<span class="sr-only"> a {parking.name} (se abre en Google Maps)</span>
+			{m.directions}<span class="sr-only">{m.directionsTo(parking.name)}</span>
 		</a>
 	</div>
 
 	{#if live && staleMinutes >= 30}
 		<p class="text-[13px] text-almost">
-			Este parking no se actualiza desde hace {staleMinutes >= 120
-				? `${Math.floor(staleMinutes / 60)} horas`
-				: `${staleMinutes} min`}.
+			{m.notUpdatedFor(staleMinutes)}
 		</p>
 	{/if}
 
@@ -96,19 +98,19 @@
 				<summary
 					class="flex min-h-11 cursor-pointer list-none items-center font-medium text-ink underline decoration-muted decoration-1 underline-offset-4 select-none [&::-webkit-details-marker]:hidden"
 				>
-					{detailsOpen ? 'Ocultar dirección y contacto' : 'Ver dirección y contacto'}
+					{detailsOpen ? m.hideDetails : m.showDetails}
 				</summary>
 				<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pb-3">
 					{#if parking.address}
-						<dt>Dirección</dt>
+						<dt>{m.address}</dt>
 						<dd class="text-ink">{parking.address}</dd>
 					{/if}
 					{#if parking.phone}
-						<dt>Teléfono</dt>
+						<dt>{m.phone}</dt>
 						<dd><a href="tel:{parking.phone}">{parking.phone}</a></dd>
 					{/if}
 					{#if parking.web}
-						<dt>Web</dt>
+						<dt>{m.web}</dt>
 						<dd class="truncate">
 							<a href={parking.web} target="_blank" rel="noopener noreferrer">
 								{parking.web.replace(/^https?:\/\//, '')}
@@ -127,8 +129,8 @@
 			type="button"
 			onclick={() => favorites.toggle(parking.id)}
 			aria-pressed={isFavorite}
-			aria-label="Favorito: {parking.name}"
-			title={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+			aria-label={m.favorite(parking.name)}
+			title={isFavorite ? m.removeFavorite : m.addFavorite}
 			class="-mr-2.5 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full {isFavorite
 				? 'text-busy-bar'
 				: 'text-muted'}"

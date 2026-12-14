@@ -66,7 +66,8 @@ export async function openApp(page: Page, options: MockOptions & { path?: string
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	page.on('pageerror', (e) => errors.push(e.message));
 	await page.goto(options.path ?? '');
-	await expect(page.getByText(/^Datos de las? /)).toBeVisible();
+	// «Datos de las 10:05» o, en gallego, «Datos das 10:05»
+	await expect(page.getByText(/^Datos d(e las?|as?) /)).toBeVisible();
 	return { hosts, errors };
 }
 

@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Map as LeafletMap, LayerGroup } from 'leaflet';
-	import { directionsUrl, LEVEL_LABEL, levelOf, type Parking } from '#lib/parkings.ts';
+	import { useI18n, type Messages } from '#lib/i18n.ts';
+	import { directionsUrl, levelOf, type Parking } from '#lib/parkings.ts';
 
 	let { parkings }: { parkings: Parking[] } = $props();
+
+	const i18n = useI18n();
+	let m = $derived(i18n.m);
 
 	// Centro de Vigo, por si aún no hay parkings que encuadrar
 	const VIGO: [number, number] = [42.2328, -8.7226];
@@ -15,7 +19,7 @@
 	let fitted = false;
 
 	// Los textos vienen de los datos del Concello: se montan con textContent, nunca como HTML
-	function popupContent(p: Parking): HTMLElement {
+	function popupContent(p: Parking, m: Messages): HTMLElement {
 		const root = document.createElement('div');
 		root.className = 'map-popup';
 
@@ -28,8 +32,8 @@
 		const status = document.createElement('p');
 		status.className = `map-popup-status level-${level}`;
 		status.textContent = p.live
-			? `${p.live.free} libres de ${p.live.total} · ${LEVEL_LABEL[level]}`
-			: 'Sin datos en tiempo real';
+			? m.popupFree(p.live.free, p.live.total, m.level[level])
+			: m.withoutDataHeading;
 		root.append(status);
 
 		if (p.address) {
@@ -43,13 +47,13 @@
 		link.href = directionsUrl(p);
 		link.target = '_blank';
 		link.rel = 'noopener noreferrer';
-		link.textContent = 'Cómo llegar';
+		link.textContent = m.directions;
 		root.append(link);
 
 		return root;
 	}
 
-	function draw(leaflet: typeof import('leaflet'), list: Parking[]): void {
+	function draw(leaflet: typeof import('leaflet'), list: Parking[], m: Messages): void {
 		if (!map) return;
 		markers?.remove();
 		markers = leaflet.layerGroup();
@@ -61,9 +65,7 @@
 			label.className = `map-pin level-${level}`;
 			label.textContent = p.live ? String(p.live.free) : '–';
 
-			const title = p.live
-				? `${p.name}: ${p.live.free} plazas libres, ${LEVEL_LABEL[level].toLowerCase()}`
-				: `${p.name}: sin datos en tiempo real`;
+			const title = p.live ? m.pinLive(p.name, p.live.free, m.level[level]) : m.pinNoData(p.name);
 
 			leaflet
 				.marker([p.lat, p.lon], {
@@ -74,7 +76,7 @@
 					// Los que tienen datos, por encima de los grises
 					zIndexOffset: p.live ? 1000 : 0
 				})
-				.bindPopup(() => popupContent(p), { closeButton: true })
+				.bindPopup(() => popupContent(p, m), { closeButton: true })
 				// Leaflet pone el texto en title, pero un lector de pantalla leería solo el número:
 				// el nombre accesible tiene que ser la frase entera
 				.on('add', (event) => event.target.getElement()?.setAttribute('aria-label', title))
@@ -101,14 +103,21 @@
 			const [leaflet] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
 			if (cancelled || !container) return;
 
-			map = leaflet.map(container, { center: VIGO, zoom: 14, zoomControl: true });
+			map = leaflet.map(container, { center: VIGO, zoom: 14, zoomControl: false });
+			// Los controles de Leaflet vienen en inglés
+			leaflet.control.zoom({ zoomInTitle: m.zoomIn, zoomOutTitle: m.zoomOut }).addTo(map);
+			map.on('popupopen', (event) =>
+				event.popup
+					.getElement()
+					?.querySelector('.leaflet-popup-close-button')
+					?.setAttribute('aria-label', m.closePopup)
+			);
 			// Sin la bandera que Leaflet añade por defecto: solo texto
 			map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 			leaflet
 				.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 					maxZoom: 19,
-					attribution:
-						'&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>'
+					attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">${m.mapAttribution}</a>`
 				})
 				.addTo(map);
 			L = leaflet;
@@ -121,8 +130,9 @@
 		};
 	});
 
+	// Se redibuja con datos nuevos
 	$effect(() => {
-		if (L) draw(L, parkings);
+		if (L) draw(L, parkings, m);
 	});
 </script>
 
@@ -130,5 +140,5 @@
 	bind:this={container}
 	class="parking-map h-[65vh] min-h-80 w-full overflow-hidden rounded-[18px] border border-line bg-track"
 	role="region"
-	aria-label="Mapa de parkings. La misma información está en la vista de lista."
+	aria-label={m.mapLabel}
 ></div>

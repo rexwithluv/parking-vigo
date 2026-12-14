@@ -155,6 +155,49 @@ test.describe('mapa', () => {
 	});
 });
 
+test.describe('gallego', () => {
+	test('se lee en gallego y se cambia de idioma sin perder la vista', async ({ page }) => {
+		const { errors } = await openApp(page, { path: 'gl/' });
+
+		await expect(page.locator('html')).toHaveAttribute('lang', 'gl-ES');
+		await expect(page).toHaveTitle('Prazas libres nos aparcadoiros de Vigo');
+		await expect(page.getByRole('heading', { name: 'Hai sitio para aparcar?' })).toBeVisible();
+		await expect(page.getByText(/^Datos das? \d{2}:\d{2}, hai menos dun minuto/)).toBeVisible();
+		await expect(card(page, 'Parking Calvario')).toContainText('Énchese');
+		await expect(card(page, 'Parking Praza da Estrela')).toContainText('Cheo');
+		await expect(
+			card(page, 'Parking Areal').getByRole('link', { name: /Como chegar/ })
+		).toBeVisible();
+
+		// Mapa en gallego, también los controles de Leaflet
+		await page.getByRole('button', { name: /Mapa/ }).click();
+		await expect(page.getByRole('button', { name: 'Achegar' })).toBeVisible();
+		await page.getByRole('button', { name: /^Parking Areal: 201 prazas libres/ }).press('Enter');
+		await expect(page.getByRole('button', { name: 'Pechar' })).toBeVisible();
+		await expect(page.locator('.leaflet-popup')).toContainText('Como chegar');
+
+		// El enlace al castellano conserva el mapa
+		await page.getByRole('link', { name: 'Castellano' }).click();
+		await expect(page).toHaveURL(/\/parking-vigo\/#mapa$/);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
+		await expect(page.getByRole('button', { name: 'Acercar' })).toBeVisible();
+		await page.getByRole('button', { name: /Lista/ }).click();
+		await expect(page.getByRole('heading', { name: '¿Hay sitio para aparcar?' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Galego' })).toHaveAttribute(
+			'href',
+			'/parking-vigo/gl/'
+		);
+		expect(errors).toEqual([]);
+	});
+
+	test('es accesible', async ({ page }) => {
+		await openApp(page, { path: 'gl/' });
+		await expectAccessible(page);
+		await page.getByRole('button', { name: 'Privacidade' }).click();
+		await expectAccessible(page, 'dialog');
+	});
+});
+
 test.describe('app instalable', () => {
 	test('manifiesto e iconos', async ({ page, request }) => {
 		await openApp(page);
