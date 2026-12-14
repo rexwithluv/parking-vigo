@@ -7,8 +7,9 @@
 <footer class="mx-auto w-full max-w-5xl px-5 pb-8 sm:px-8">
 	<p class="border-t border-line pt-4 text-[13px] leading-relaxed text-muted">
 		Hecho con cariño desde Vigo por
-		<a href="https://rexwithluv.dev" class="font-semibold">@rexwithluv</a>. No es una web del
-		Concello: solo uso sus datos abiertos. ·
+		<a href="https://rexwithluv.dev" class="font-semibold">@rexwithluv</a>. Fuente de los datos:
+		<a href="https://datos.vigo.org">Concello de Vigo</a> (datos abiertos). No es una web del
+		Concello. ·
 		<button
 			type="button"
 			onclick={() => privacy?.open()}
