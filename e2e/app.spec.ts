@@ -6,7 +6,9 @@ const card = (page: Page, name: string) =>
 
 /** Parkings que hay en el mapa, contando los que van dentro de un grupo. */
 async function parkingsOnMap(page: Page): Promise<number> {
-	const groups = await page.locator('.map-group-count').allInnerTexts();
+	const groups = await page
+		.locator('.map-group')
+		.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.count));
 	const single = await page.locator('.map-pin:not(.map-group)').count();
 	return single + groups.reduce((sum, n) => sum + Number(n), 0);
 }
@@ -212,7 +214,7 @@ test.describe('mapa', () => {
 		expect(await parkingsOnMap(page)).toBe(12);
 		expect(hosts.has('tile.openstreetmap.org')).toBe(true);
 		await expect(
-			page.getByRole('button', { name: /^\d+ parkings juntos: .* plazas libres entre todos/ })
+			page.getByRole('button', { name: /^\d+ plazas libres en \d+ parkings juntos: / })
 		).not.toHaveCount(0);
 
 		// Con teclado: así también se comprueba que los marcadores se pueden usar sin ratón
@@ -225,6 +227,12 @@ test.describe('mapa', () => {
 		const popup = page.locator('.leaflet-popup');
 		await expect(popup).toContainText('Parking Areal');
 		await expect(popup).toContainText('201 libres de 285');
+		// Como en la tarjeta: barra de ocupación y porcentaje
+		await expect(popup.getByRole('meter', { name: 'Ocupación de Parking Areal' })).toHaveAttribute(
+			'aria-valuenow',
+			'30'
+		);
+		await expect(popup).toContainText('Con sitio · 30 % ocupado');
 
 		await page.getByRole('button', { name: 'Lista' }).click();
 		await expect(page).not.toHaveURL(/#mapa/);
@@ -237,6 +245,98 @@ test.describe('mapa', () => {
 		await page.goto('#mapa');
 		await expect(page.locator('.map-pin').first()).toBeVisible();
 		expect(await parkingsOnMap(page)).toBe(12);
+	});
+});
+
+test.describe('mapa con mi ubicación', () => {
+	// En la Praza de América
+	test.use({ geolocation: { latitude: 42.2203, longitude: -8.735 }, permissions: ['geolocation'] });
+
+	test('solo al pedirlo, sigue a la persona y deja de pedirla en segundo plano', async ({
+		page,
+		context
+	}) => {
+		// Cuenta los seguimientos activos de la ubicación
+		await page.addInitScript(() => {
+			const geo = navigator.geolocation;
+			const watch = geo.watchPosition.bind(geo);
+			const clear = geo.clearWatch.bind(geo);
+			Object.assign(window, { activeWatches: 0 });
+			const w = window as unknown as { activeWatches: number };
+			geo.watchPosition = (...args) => {
+				w.activeWatches++;
+				return watch(...args);
+			};
+			geo.clearWatch = (id) => {
+				w.activeWatches--;
+				clear(id);
+			};
+		});
+		const { hosts, errors } = await openApp(page, { path: '#mapa' });
+		const watches = () =>
+			page.evaluate(() => (window as unknown as { activeWatches: number }).activeWatches);
+		const dot = page.locator('.map-me');
+		await expect(dot).toHaveCount(0);
+		expect(await watches()).toBe(0);
+
+		const button = page.getByRole('button', { name: 'Mi ubicación' });
+		await button.click();
+		await expect(button).toHaveAttribute('aria-pressed', 'true');
+		await expect(
+			page.getByRole('status').filter({ hasText: /^Mostrando tu ubicación/ })
+		).toBeVisible();
+		await expect(dot).toHaveCount(1);
+		expect(await watches()).toBe(1);
+
+		// Se mueve cuando cambia la ubicación
+		const before = await dot.evaluate((e) => (e as HTMLElement).style.transform);
+		await context.setGeolocation({ latitude: 42.2215, longitude: -8.732 });
+		await expect
+			.poll(() => dot.evaluate((e) => (e as HTMLElement).style.transform))
+			.not.toBe(before);
+
+		// El parking dice a qué distancia está
+		await openPin(page, 'Parking Praza América');
+		await expect(page.locator('.leaflet-popup')).toContainText(/A \d+ m de ti/);
+		await expectAccessible(page);
+
+		// En segundo plano deja de pedirla y al volver la retoma
+		const setHidden = (hidden: boolean) =>
+			page.evaluate((hidden) => {
+				Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+				document.dispatchEvent(new Event('visibilitychange'));
+			}, hidden);
+		await setHidden(true);
+		expect(await watches()).toBe(0);
+		await setHidden(false);
+		expect(await watches()).toBe(1);
+
+		// Al apagarla desaparece; al ir a la lista también se deja de pedir
+		await button.click();
+		await expect(dot).toHaveCount(0);
+		expect(await watches()).toBe(0);
+		await button.click();
+		await expect(dot).toHaveCount(1);
+		await page.getByRole('button', { name: 'Lista' }).click();
+		expect(await watches()).toBe(0);
+
+		expect([...hosts].sort()).toEqual(['datos.vigo.org', 'tile.openstreetmap.org']);
+		expect(errors).toEqual([]);
+	});
+});
+
+test.describe('mapa con mi ubicación sin permiso', () => {
+	test.use({ permissions: [] });
+
+	test('explica cómo dar el permiso', async ({ page }) => {
+		await openApp(page, { path: '#mapa' });
+		const button = page.getByRole('button', { name: 'Mi ubicación' });
+		await button.click();
+		await expect(
+			page.getByRole('status').filter({ hasText: /^No hay permiso para usar tu ubicación/ })
+		).toBeVisible();
+		await expect(button).toHaveAttribute('aria-pressed', 'false');
+		await expect(page.locator('.map-me')).toHaveCount(0);
 	});
 });
 
