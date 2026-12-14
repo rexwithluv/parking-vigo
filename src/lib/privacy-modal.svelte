@@ -60,11 +60,13 @@
 					href="https://datos.vigo.org"
 					class="font-semibold"
 					target="_blank"
-					rel="noopener noreferrer">Concello de Vigo</a
-				>, con licencia Open Data Commons Attribution. Se muestran adaptados: se juntan la ocupación
-				y la ficha de cada parking, se da formato a las direcciones y se ocultan las lecturas que
-				llevan más de dos horas sin actualizarse. La hora de la última actualización aparece arriba.
-				Esta web no es del Concello ni está respaldada por él.
+					rel="noopener noreferrer"
+				>
+					Concello de Vigo
+				</a>, con licencia Open Data Commons Attribution. Se muestran adaptados: se juntan la
+				ocupación y la ficha de cada parking, se da formato a las direcciones y se ocultan las
+				lecturas que llevan más de dos horas sin actualizarse. La hora de la última actualización
+				aparece arriba. Esta web no es del Concello ni está respaldada por él.
 			</p>
 
 			<p>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { base } from '$app/paths';
+	import { asset } from '$app/paths';
 	// Fuentes servidas desde la propia app (sin peticiones a Google)
 	import '@fontsource/fraunces/latin-600.css';
 	import '@fontsource/fraunces/latin-700.css';
@@ -12,10 +12,10 @@
 </script>
 
 <svelte:head>
-	<link rel="manifest" href="{base}/manifest.json" />
+	<link rel="manifest" href={asset('manifest.json')} />
 
-	<link rel="icon" href="{base}/favicon-32.png" type="image/png" sizes="32x32" />
-	<link rel="apple-touch-icon" href="{base}/apple-touch-icon.png" type="image/png" />
+	<link rel="icon" href={asset('favicon-32.png')} type="image/png" sizes="32x32" />
+	<link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} type="image/png" />
 	<meta name="apple-mobile-web-app-title" content="Parking Vigo" />
 </svelte:head>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PrivacyModal from '@/privacy-modal.svelte';
+	import PrivacyModal from '#lib/privacy-modal.svelte';
 
 	let privacy: PrivacyModal | undefined = $state();
 </script>

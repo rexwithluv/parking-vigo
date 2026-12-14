@@ -8,7 +8,7 @@ ARG BASE_PATH=/parking-vigo
 RUN BASE_PATH=$BASE_PATH npm run build
 
 # 2) Servirla con nginx, sin root (escucha en el 8080)
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 LABEL org.opencontainers.image.source="https://github.com/rexwithluv/parking-vigo"
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build /usr/share/nginx/html/parking-vigo

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { directionsUrl, LEVEL_LABEL, levelOf, type Level, type Parking } from '@/parkings';
-	import { favorites } from '@/favorites.svelte';
+	import { directionsUrl, LEVEL_LABEL, levelOf, type Level, type Parking } from '#lib/parkings.ts';
+	import { favorites } from '#lib/favorites.svelte.ts';
 
 	let { parking, now }: { parking: Parking; now: Date } = $props();
 
@@ -65,9 +65,9 @@
 
 	<div class="-my-2 flex items-center justify-between gap-3 text-[13px]">
 		{#if live}
-			<span class="font-semibold {text[level]}"
-				>{LEVEL_LABEL[level]} · {live.occupancy} % ocupado</span
-			>
+			<span class="font-semibold {text[level]}">
+				{LEVEL_LABEL[level]} · {live.occupancy} % ocupado
+			</span>
 		{:else}
 			<span class="text-muted">Sin datos en tiempo real</span>
 		{/if}
@@ -110,9 +110,9 @@
 					{#if parking.web}
 						<dt>Web</dt>
 						<dd class="truncate">
-							<a href={parking.web} target="_blank" rel="noopener noreferrer"
-								>{parking.web.replace(/^https?:\/\//, '')}</a
-							>
+							<a href={parking.web} target="_blank" rel="noopener noreferrer">
+								{parking.web.replace(/^https?:\/\//, '')}
+							</a>
 						</dd>
 					{/if}
 				</dl>
