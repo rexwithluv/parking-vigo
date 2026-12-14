@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.7.0](https://github.com/rexwithluv/parking-vigo/compare/v1.6.0...v1.7.0) (2026-12-14)
+
+### Novedades
+
+* ordenar por cercanía ([3c201f5](https://github.com/rexwithluv/parking-vigo/commit/3c201f5393a6f78735d648085a22891ce6e5ced8)), closes [#14](https://github.com/rexwithluv/parking-vigo/issues/14)
+
 ## [1.6.0](https://github.com/rexwithluv/parking-vigo/compare/v1.5.0...v1.6.0) (2026-12-14)
 
 ### Novedades
