@@ -15,7 +15,12 @@
 		LIVE_URL,
 		mergeParkings,
 		sortByName,
+		sortByDistance,
+		distanceMeters,
+		formatDistance,
+		type Position,
 		type LiveParkingDto,
+		type Parking,
 		type ParkingInfoDto
 	} from '#lib/parkings.ts';
 
@@ -52,7 +57,51 @@
 	}
 
 	let parkings = $derived(mergeParkings(live, info));
-	let sorted = $derived(sortByName(parkings));
+	// Ubicación solo en memoria y solo si se pide con el botón: no se guarda ni se envía
+	let position: Position | null = $state(null);
+	let locating = $state(false);
+	let locationStatus: 'sorted' | 'denied' | 'error' | null = $state(null);
+
+	let sorted = $derived(position ? sortByDistance(parkings, position) : sortByName(parkings));
+
+	function distanceTo(parking: Parking): string | undefined {
+		if (!position || !Number.isFinite(parking.lat) || !Number.isFinite(parking.lon)) return;
+		return formatDistance(distanceMeters(position, parking), LOCALE[lang]);
+	}
+
+	let locationMessage = $derived(
+		locating
+			? m.locating
+			: locationStatus === 'sorted'
+				? m.sortedNearby
+				: locationStatus === 'denied'
+					? m.locationDenied
+					: locationStatus === 'error'
+						? m.locationError
+						: ''
+	);
+
+	function toggleNearby(): void {
+		if (position) {
+			position = null;
+			locationStatus = null;
+			return;
+		}
+		locating = true;
+		locationStatus = null;
+		navigator.geolocation.getCurrentPosition(
+			({ coords }) => {
+				position = { lat: coords.latitude, lon: coords.longitude };
+				locating = false;
+				locationStatus = 'sorted';
+			},
+			(error) => {
+				locating = false;
+				locationStatus = error.code === error.PERMISSION_DENIED ? 'denied' : 'error';
+			},
+			{ enableHighAccuracy: false, maximumAge: 60_000, timeout: 15_000 }
+		);
+	}
 	let allWithData = $derived(sorted.filter((p) => p.live));
 	// Los favoritos van arriba, tengan datos o no, y no se repiten abajo
 	let favoriteList = $derived(sorted.filter((p) => favorites.has(p.id)));
@@ -239,7 +288,44 @@
 				<input type="checkbox" bind:checked={showWithoutData} class="h-5 w-5 accent-free-bar" />
 				{m.showWithoutData}
 			</label>
+
+			{#if view === 'list'}
+				<button
+					type="button"
+					aria-pressed={position !== null}
+					disabled={locating}
+					onclick={toggleNearby}
+					class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold disabled:cursor-wait {position
+						? 'border-ink bg-ink text-bg'
+						: 'border-line bg-card text-ink'}"
+				>
+					<svg
+						viewBox="0 0 24 24"
+						class="h-4 w-4"
+						aria-hidden="true"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" />
+						<circle cx="12" cy="9.5" r="2.5" />
+					</svg>
+					{m.sortNearby}
+				</button>
+			{/if}
 		</div>
+
+		<!-- Siempre en la página (vacío, oculto), para que los lectores de pantalla anuncien los cambios -->
+		<p
+			role="status"
+			class={locationMessage
+				? `text-sm ${locationStatus === 'sorted' || locating ? 'text-muted' : 'text-full'}`
+				: 'sr-only'}
+		>
+			{locationMessage}
+		</p>
 
 		{#if isLoading}
 			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
@@ -264,7 +350,7 @@
 				</div>
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each favoriteList as parking (parking.id)}
-						<li><ParkingCard {parking} {now} /></li>
+						<li><ParkingCard {parking} {now} distance={distanceTo(parking)} /></li>
 					{/each}
 				</ul>
 				<h2 class="mt-6 font-display text-2xl font-bold">{m.rest}</h2>
@@ -274,7 +360,7 @@
 			{#if withData.length > 0}
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each withData as parking (parking.id)}
-						<li><ParkingCard {parking} {now} /></li>
+						<li><ParkingCard {parking} {now} distance={distanceTo(parking)} /></li>
 					{/each}
 				</ul>
 			{:else if allWithData.length === 0}
@@ -288,7 +374,7 @@
 				</div>
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each withoutData as parking (parking.id)}
-						<li><ParkingCard {parking} {now} /></li>
+						<li><ParkingCard {parking} {now} distance={distanceTo(parking)} /></li>
 					{/each}
 				</ul>
 			{/if}

@@ -255,10 +255,42 @@ export function isStale(date: Date | null, now: Date, maxMinutes = 20): boolean 
 	return now.getTime() - date.getTime() > maxMinutes * 60_000;
 }
 
-// Siempre por nombre. Ordenar por plazas libres en número absoluto premia a los parkings grandes;
-// cuando haya ubicación, la alternativa útil será ordenar por cercanía.
+// Por nombre, o por cercanía si la persona lo pide. Ordenar por plazas libres en número absoluto
+// premiaría a los parkings grandes.
 export function sortByName(parkings: Parking[]): Parking[] {
 	return [...parkings].sort((a, b) => a.name.localeCompare(b.name, 'es-ES'));
+}
+
+export interface Position {
+	lat: number;
+	lon: number;
+}
+
+/** Distancia en línea recta, en metros (fórmula del haversine). */
+export function distanceMeters(a: Position, b: Position): number {
+	const rad = Math.PI / 180;
+	const dLat = (b.lat - a.lat) * rad;
+	const dLon = (b.lon - a.lon) * rad;
+	const h =
+		Math.sin(dLat / 2) ** 2 +
+		Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+	return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
+}
+
+/** De más cerca a más lejos; los que no tienen coordenadas, al final y por nombre. */
+export function sortByDistance(parkings: Parking[], from: Position): Parking[] {
+	const distance = (p: Parking) =>
+		Number.isFinite(p.lat) && Number.isFinite(p.lon) ? distanceMeters(from, p) : Infinity;
+	return sortByName(parkings).sort((a, b) => distance(a) - distance(b));
+}
+
+/** «650 m», «1,2 km», «14 km». */
+export function formatDistance(meters: number, locale: string): string {
+	const rounded = Math.max(10, Math.round(meters / 10) * 10);
+	if (rounded < 1000) return `${rounded} m`;
+	const km = meters / 1000;
+	const digits = km < 10 ? 1 : 0;
+	return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(km)} km`;
 }
 
 export function directionsUrl(p: Pick<Parking, 'lat' | 'lon'>): string {

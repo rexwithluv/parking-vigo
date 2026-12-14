@@ -77,6 +77,56 @@ test.describe('lista', () => {
 	});
 });
 
+test.describe('cercanía', () => {
+	// En la Praza de América
+	test.use({ geolocation: { latitude: 42.2203, longitude: -8.735 }, permissions: ['geolocation'] });
+
+	test('ordena por cercanía solo al pedirlo y vuelve al orden por nombre', async ({ page }) => {
+		const { hosts, errors } = await openApp(page);
+		const names = () => page.locator('article h3').allInnerTexts();
+		const byName = await names();
+		await expect(page.getByText(/de ti$/)).toHaveCount(0);
+
+		const button = page.getByRole('button', { name: 'Ordenar por cercanía' });
+		await expect(button).toHaveAttribute('aria-pressed', 'false');
+		await button.click();
+		await expect(button).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByRole('status')).toHaveText('Ordenados de más cerca a más lejos de ti.');
+		expect((await names()).slice(0, 3)).toEqual([
+			'Parking Praza América',
+			'Parking Independencia',
+			'Parking Pintor Colmeiro'
+		]);
+		await expect(card(page, 'Parking Praza América')).toContainText('A 50 m de ti');
+		await expect(card(page, 'Parking CC A Laxe')).toContainText(/A 2,\d km de ti/);
+		await expectAccessible(page);
+
+		await button.click();
+		await expect(button).toHaveAttribute('aria-pressed', 'false');
+		expect(await names()).toEqual(byName);
+		await expect(page.getByText(/de ti$/)).toHaveCount(0);
+
+		// La ubicación no sale del navegador ni se guarda
+		expect([...hosts]).toEqual(['datos.vigo.org']);
+		expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/42\.22|8\.73/);
+		expect(errors).toEqual([]);
+	});
+});
+
+test.describe('cercanía sin permiso', () => {
+	test.use({ permissions: [] });
+
+	test('explica cómo dar el permiso', async ({ page }) => {
+		await openApp(page);
+		await page.getByRole('button', { name: 'Ordenar por cercanía' }).click();
+		await expect(page.getByRole('status')).toHaveText(/^No hay permiso para usar tu ubicación/);
+		await expect(page.getByRole('button', { name: 'Ordenar por cercanía' })).toHaveAttribute(
+			'aria-pressed',
+			'false'
+		);
+	});
+});
+
 test.describe('favoritos', () => {
 	test('se marcan con la estrella, van arriba y se recuerdan', async ({ page }) => {
 		await openApp(page);
