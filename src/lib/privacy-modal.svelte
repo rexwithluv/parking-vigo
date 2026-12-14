@@ -42,6 +42,7 @@
 	<div class="overflow-y-auto overscroll-contain px-6 py-5">
 		<div class="space-y-4 text-sm leading-relaxed text-muted">
 			<p><strong class="text-ink">{m.noTrackingTitle}</strong> {m.noTracking}</p>
+			<p><strong class="text-ink">{m.locationTitle}</strong> {m.location}</p>
 			<p><strong class="text-ink">{m.requestsTitle}</strong> {m.requests}</p>
 			<p>
 				<strong class="text-ink">{m.sourceTitle}</strong>

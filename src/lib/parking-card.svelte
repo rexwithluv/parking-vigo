@@ -3,7 +3,7 @@
 	import { directionsUrl, levelOf, type Level, type Parking } from '#lib/parkings.ts';
 	import { favorites } from '#lib/favorites.svelte.ts';
 
-	let { parking, now }: { parking: Parking; now: Date } = $props();
+	let { parking, now, distance }: { parking: Parking; now: Date; distance?: string } = $props();
 
 	const i18n = useI18n();
 	let m = $derived(i18n.m);
@@ -42,6 +42,9 @@
 			<h3 class="font-display text-[21px] leading-tight font-semibold">{parking.name}</h3>
 			{#if parking.address}
 				<p class="mt-0.5 text-[13px] text-muted">{parking.address}</p>
+			{/if}
+			{#if distance}
+				<p class="mt-0.5 text-[13px] font-semibold">{m.distance(distance)}</p>
 			{/if}
 		</div>
 

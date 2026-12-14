@@ -8,6 +8,9 @@ import {
 	normalizeWeb,
 	parseApiDate,
 	sortByName,
+	sortByDistance,
+	distanceMeters,
+	formatDistance,
 	type LiveParkingDto,
 	type ParkingInfoDto
 } from './parkings';
@@ -201,5 +204,36 @@ describe('sortByName', () => {
 	it('ordena por nombre', () => {
 		const merged = mergeParkings(live, info);
 		expect(sortByName(merged).map((p) => p.id)).toEqual([4750, 4756, 4483]);
+	});
+});
+
+describe('cercanía', () => {
+	// Porta do Sol y la estación de Vialia: unos 830 m en línea recta
+	const portaDoSol = { lat: 42.23781, lon: -8.72242 };
+	const vialia = { lat: 42.23395, lon: -8.71339 };
+
+	it('calcula la distancia en línea recta', () => {
+		expect(distanceMeters(portaDoSol, vialia)).toBeGreaterThan(800);
+		expect(distanceMeters(portaDoSol, vialia)).toBeLessThan(860);
+		expect(distanceMeters(vialia, vialia)).toBe(0);
+	});
+
+	it('ordena de más cerca a más lejos y deja al final los que no tienen coordenadas', () => {
+		const merged = mergeParkings(live, info);
+		const urzaiz = { lat: 42.2354, lon: -8.7187 };
+		expect(sortByDistance(merged, urzaiz).map((p) => p.id)).toEqual([4756, 4483, 4750]);
+
+		const withoutCoords = { ...merged[0], id: 1, lat: NaN, lon: NaN };
+		expect(sortByDistance([withoutCoords, ...merged], urzaiz).at(-1)?.id).toBe(1);
+	});
+
+	it('formatea la distancia según el idioma', () => {
+		expect(formatDistance(3, 'es-ES')).toBe('10 m');
+		expect(formatDistance(648, 'es-ES')).toBe('650 m');
+		expect(formatDistance(996, 'es-ES')).toBe('1 km');
+		expect(formatDistance(1234, 'es-ES')).toBe('1,2 km');
+		expect(formatDistance(1234, 'gl-ES')).toBe('1,2 km');
+		expect(formatDistance(2000, 'es-ES')).toBe('2 km');
+		expect(formatDistance(14_321, 'es-ES')).toBe('14 km');
 	});
 });

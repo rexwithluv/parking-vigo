@@ -52,6 +52,13 @@ const es = {
 	map: 'Mapa',
 	beta: 'beta',
 	showWithoutData: 'Ver también los parkings sin datos en tiempo real',
+	sortNearby: 'Ordenar por cercanía',
+	locating: 'Buscando tu ubicación…',
+	sortedNearby: 'Ordenados de más cerca a más lejos de ti.',
+	locationDenied:
+		'No hay permiso para usar tu ubicación. Puedes darlo en los ajustes del navegador para esta web.',
+	locationError: 'No se ha podido saber tu ubicación. Prueba otra vez en un momento.',
+	distance: (distance: string) => `A ${distance} de ti`,
 	mapHeading: 'Mapa de parkings',
 	mapNote:
 		'El mapa está en pruebas. Toca un parking para ver sus plazas y cómo llegar; los números son las plazas libres. La misma información está en la vista de lista.',
@@ -113,6 +120,9 @@ const es = {
 	noTrackingTitle: 'Sin cookies ni rastreo:',
 	noTracking:
 		'esta web no usa cookies, no tiene registro ni analítica y no guarda registros de visitas. Por eso no hay aviso de cookies. Lo único que guarda es la lista de parkings que marcas como favoritos, y la guarda en tu propio navegador: no sale de tu dispositivo y se borra al quitarlos o al borrar los datos del sitio. Las visitas pasan por Cloudflare, que protege el servidor y por eso recibe tu dirección IP.',
+	locationTitle: 'Ubicación:',
+	location:
+		'solo se pide si pulsas «Ordenar por cercanía». Se usa en tu navegador para calcular a qué distancia está cada parking: no se envía a ningún sitio ni se guarda, y al recargar la página se olvida. Para averiguarla, tu navegador o tu móvil pueden usar su propio servicio de ubicación.',
 	requestsTitle: 'Qué pide tu navegador a otros sitios:',
 	requests:
 		'los datos de los parkings los descarga directamente de datos.vigo.org, del Concello. Si abres el mapa, descarga sus imágenes de los servidores de OpenStreetMap. Si tocas «Cómo llegar», se abre Google Maps. En cada caso ese servicio recibe tu dirección IP, como con cualquier web, y aplica su propia política de privacidad. Las tipografías están en este mismo servidor.',
@@ -164,6 +174,13 @@ const gl: Messages = {
 	map: 'Mapa',
 	beta: 'beta',
 	showWithoutData: 'Ver tamén os aparcadoiros sen datos en tempo real',
+	sortNearby: 'Ordenar por proximidade',
+	locating: 'Buscando a túa localización…',
+	sortedNearby: 'Ordenados do máis preto ao máis lonxe de ti.',
+	locationDenied:
+		'Non hai permiso para usar a túa localización. Podes dalo na configuración do navegador para esta web.',
+	locationError: 'Non se puido saber a túa localización. Proba outra vez nun momento.',
+	distance: (distance) => `A ${distance} de ti`,
 	mapHeading: 'Mapa de aparcadoiros',
 	mapNote:
 		'O mapa está en probas. Toca un aparcadoiro para ver as súas prazas e como chegar; os números son as prazas libres. A mesma información está na vista de lista.',
@@ -224,6 +241,9 @@ const gl: Messages = {
 	noTrackingTitle: 'Sen cookies nin rastrexo:',
 	noTracking:
 		'esta web non usa cookies, non ten rexistro nin analítica e non garda rexistros de visitas. Por iso non hai aviso de cookies. O único que garda é a lista de aparcadoiros que marcas como favoritos, e gárdaa no teu propio navegador: non sae do teu dispositivo e bórrase ao quitalos ou ao borrar os datos do sitio. As visitas pasan por Cloudflare, que protexe o servidor e por iso recibe o teu enderezo IP.',
+	locationTitle: 'Localización:',
+	location:
+		'só se pide se premes «Ordenar por proximidade». Úsase no teu navegador para calcular a que distancia está cada aparcadoiro: non se envía a ningún sitio nin se garda, e ao recargar a páxina esquécese. Para sabela, o teu navegador ou o teu móbil poden usar o seu propio servizo de localización.',
 	requestsTitle: 'Que lle pide o teu navegador a outros sitios:',
 	requests:
 		'os datos dos aparcadoiros descárgaos directamente de datos.vigo.org, do Concello. Se abres o mapa, descarga as súas imaxes dos servidores de OpenStreetMap. Se tocas «Como chegar», ábrese Google Maps. En cada caso ese servizo recibe o teu enderezo IP, como con calquera web, e aplica a súa propia política de privacidade. As tipografías están neste mesmo servidor.',

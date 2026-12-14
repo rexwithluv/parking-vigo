@@ -14,8 +14,9 @@ Está publicada en **[rexwithluv.dev/parking-vigo](https://rexwithluv.dev/parkin
 - Muestra las plazas libres y la ocupación de los parkings que publican datos en tiempo real, con un color y un texto según lo lleno que esté (no solo el color).
 - Junta los dos conjuntos de datos del Concello (`parkings-ocupacion.json` y `aparcamientos-od.json`) por su identificador, así que cada parking sale una sola vez y con su dirección, teléfono y web.
 - Botón **Cómo llegar** en cada parking, que abre la ruta en Google Maps.
+- **Ordenar por cercanía** si lo pides con el botón: la ubicación se usa solo en el navegador para calcular la distancia a cada parking, no se envía ni se guarda.
 - **Favoritos** con una estrella: salen siempre arriba y se guardan solo en el navegador.
-- Vista de **mapa (beta)** con las plazas libres de cada parking, como complemento a la lista. Usa teselas de OpenStreetMap y solo se cargan si abres el mapa.
+- Vista de **mapa (beta)** con las plazas libres de cada parking, como complemento a la lista. Los que se tapan se agrupan con la suma de plazas libres. Usa teselas de OpenStreetMap y solo se cargan si abres el mapa.
 - Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.
 - Se actualiza cada minuto (y deja de pedir datos con la pestaña en segundo plano).
 - En castellano y en gallego (`/parking-vigo/gl/`), con un enlace arriba para cambiar de idioma. Los textos están en `src/lib/i18n.ts`.
@@ -77,4 +78,4 @@ Fuente de los datos: [Concello de Vigo](https://datos.vigo.org), con licencia Op
 
 ## Roadmap
 
-Lo pendiente está en las [issues](https://github.com/rexwithluv/parking-vigo/issues). Lo más próximo: ordenar por cercanía y sacar el mapa de beta.
+Lo pendiente está en las [issues](https://github.com/rexwithluv/parking-vigo/issues). Lo más próximo: sacar el mapa de beta.
