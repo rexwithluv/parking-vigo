@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.9.0](https://github.com/rexwithluv/parking-vigo/compare/v1.8.0...v1.9.0) (2026-12-14)
+
+### Novedades
+
+* ocupación en el mapa y tu ubicación en tiempo real ([ac93050](https://github.com/rexwithluv/parking-vigo/commit/ac930501f76e56b19a9b1b7b95aa1b291380e4e8))
+
 ## [1.8.0](https://github.com/rexwithluv/parking-vigo/compare/v1.7.0...v1.8.0) (2026-12-14)
 
 ### Novedades
