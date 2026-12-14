@@ -15,22 +15,34 @@
 	}
 </script>
 
-<!-- Esc ya lo gestiona <dialog>; el clic en el fondo es un extra para ratón -->
+<!-- Esc ya lo gestiona <dialog>; el clic en el fondo es un extra para ratón. En móvil el texto no
+     cabe: el cuerpo hace scroll y la cabecera y el botón de abajo quedan siempre a la vista. -->
 <dialog
 	bind:this={dialog}
 	onclick={onBackdropClick}
 	aria-labelledby="privacy-title"
-	class="m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-[18px] border border-line bg-card p-0 text-ink backdrop:bg-black/50"
+	class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg flex-col overflow-hidden rounded-[18px] border border-line bg-card p-0 text-ink backdrop:bg-black/50 open:flex"
 >
-	<div class="p-6">
-		<h2 id="privacy-title" class="mb-4 font-display text-2xl font-bold">Privacidad y datos</h2>
+	<div class="flex items-center justify-between gap-4 border-b border-line py-2 pr-3 pl-6">
+		<h2 id="privacy-title" class="font-display text-2xl font-bold">Privacidad y datos</h2>
+		<button
+			type="button"
+			onclick={close}
+			class="min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold text-link underline underline-offset-4 hover:text-link-hover"
+		>
+			Cerrar
+		</button>
+	</div>
 
+	<div class="overflow-y-auto overscroll-contain px-6 py-5">
 		<div class="space-y-4 text-sm leading-relaxed text-muted">
 			<p>
 				<strong class="text-ink">Sin cookies ni rastreo:</strong>
-				esta web no usa cookies, no guarda nada en tu navegador, no tiene registro ni analítica y no guarda
-				registros de visitas. Por eso no hay aviso de cookies. Las visitas pasan por Cloudflare, que protege
-				el servidor y por eso recibe tu dirección IP.
+				esta web no usa cookies, no tiene registro ni analítica y no guarda registros de visitas. Por
+				eso no hay aviso de cookies. Lo único que guarda es la lista de parkings que fijas, y la guarda
+				en tu propio navegador: no sale de tu dispositivo y se borra al quitar los fijados o los datos
+				del sitio. Las visitas pasan por Cloudflare, que protege el servidor y por eso recibe tu dirección
+				IP.
 			</p>
 
 			<p>
@@ -73,11 +85,13 @@
 				</a>
 			</p>
 		</div>
+	</div>
 
+	<div class="border-t border-line px-6 py-3">
 		<button
 			type="button"
 			onclick={close}
-			class="mt-6 min-h-11 w-full cursor-pointer rounded-xl bg-ink px-4 py-3 font-semibold text-bg"
+			class="min-h-11 w-full cursor-pointer rounded-xl bg-ink px-4 py-3 font-semibold text-bg"
 		>
 			Entendido
 		</button>
