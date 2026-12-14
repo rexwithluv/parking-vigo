@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { LOCALE, setLang, useI18n, type Lang } from '#lib/i18n.ts';
 	import Footer from '#lib/footer.svelte';
 	import ParkingCard from '#lib/parking-card.svelte';
 	import ParkingMap from '#lib/parking-map.svelte';
@@ -15,6 +18,17 @@
 		type LiveParkingDto,
 		type ParkingInfoDto
 	} from '#lib/parkings.ts';
+
+	// /gl/ en gallego; la raíz, en castellano. Los componentes de dentro leen el idioma de aquí.
+	let lang: Lang = $derived(page.params.lang === 'gl' ? 'gl' : 'es');
+	setLang(() => lang);
+
+	// El servidor pone el idioma en <html>; al cambiar de idioma sin recargar hay que ponerlo aquí
+	$effect(() => {
+		document.documentElement.lang = LOCALE[lang];
+	});
+	const i18n = useI18n();
+	let m = $derived(i18n.m);
 
 	// El Concello publica una lectura por minuto, más o menos
 	const REFRESH_SECONDS = 60;
@@ -47,20 +61,26 @@
 	let lastUpdate = $derived(latestUpdate(parkings));
 	let stale = $derived(isStale(lastUpdate, now));
 
-	const timeFormat = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+	let timeFormat = $derived(
+		new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' })
+	);
 
-	// "las 13:05", pero "la 01:05"
-	function clock(date: Date): string {
-		return `${date.getHours() === 1 ? 'la' : 'las'} ${timeFormat.format(date)}`;
-	}
-
-	function relative(date: Date): string {
+	function updatedText(date: Date): string {
 		const minutes = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 60_000));
-		if (minutes < 1) return 'hace menos de un minuto';
-		if (minutes < 60) return `hace ${minutes} min`;
-		const hours = Math.floor(minutes / 60);
-		return hours < 48 ? `hace ${hours} h` : `hace ${Math.floor(hours / 24)} días`;
+		return m.updated(m.clock(date.getHours(), timeFormat.format(date)), m.ago(minutes));
 	}
+
+	// Al cambiar de idioma se mantiene la vista de mapa
+	// Con la barra final, que es como se publican (gl/index.html) y así nginx no redirige
+	function langHref(target: Lang): string {
+		const href = resolve('/[[lang=lang]]', { lang: target === 'gl' ? 'gl' : undefined });
+		return href.endsWith('/') ? href : `${href}/`;
+	}
+
+	let otherLanguageHref = $derived.by(() => {
+		const href = langHref(lang === 'gl' ? 'es' : 'gl');
+		return view === 'map' ? `${href}#mapa` : href;
+	});
 
 	async function loadInfo(): Promise<void> {
 		try {
@@ -123,11 +143,10 @@
 </script>
 
 <svelte:head>
-	<title>Plazas libres en los parkings de Vigo</title>
-	<meta
-		name="description"
-		content="Consulta en tiempo real cuántas plazas libres quedan en los parkings de Vigo, con datos abiertos del Concello."
-	/>
+	<title>{m.title}</title>
+	<meta name="description" content={m.description} />
+	<link rel="alternate" hreflang="es" href={langHref('es')} />
+	<link rel="alternate" hreflang="gl" href={langHref('gl')} />
 </svelte:head>
 
 <div class="flex min-h-screen flex-col">
@@ -135,11 +154,21 @@
 		class="mx-auto flex w-full max-w-5xl flex-grow flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 sm:pt-14"
 	>
 		<header class="flex flex-col gap-2">
-			<p class="text-[13px] font-semibold tracking-[0.12em] text-accent uppercase">
-				Vigo · plazas libres
-			</p>
+			<div class="flex items-center justify-between gap-4">
+				<p class="text-[13px] font-semibold tracking-[0.12em] text-accent uppercase">
+					{m.eyebrow}
+				</p>
+				<a
+					href={otherLanguageHref}
+					hreflang={lang === 'gl' ? 'es' : 'gl'}
+					lang={lang === 'gl' ? 'es' : 'gl'}
+					class="-my-3 inline-flex min-h-11 items-center text-sm font-semibold"
+				>
+					{m.otherLanguage}
+				</a>
+			</div>
 			<h1 class="font-display text-[38px] leading-[1.05] font-bold sm:text-[52px]">
-				¿Hay sitio para aparcar?
+				{m.heading}
 			</h1>
 			<svg
 				aria-hidden="true"
@@ -155,26 +184,23 @@
 			</svg>
 			<p class="text-[15px] leading-normal text-muted" aria-live="polite">
 				{#if isLoading}
-					Cargando datos…
+					{m.loading}
 				{:else if lastUpdate}
-					Datos de {clock(lastUpdate)}, {relative(lastUpdate)}. Se actualizan solos cada minuto.
+					{updatedText(lastUpdate)}
 				{:else}
-					Ahora mismo no llegan datos en tiempo real.
+					{m.noLiveData}
 				{/if}
 			</p>
 		</header>
 
 		{#if liveError}
 			<p role="alert" class="rounded-2xl border border-full-bar bg-card p-4 text-sm">
-				{live.length > 0
-					? 'No se han podido actualizar los datos del Concello: se muestran los últimos que llegaron.'
-					: 'No se han podido descargar los datos del Concello.'}
-				Lo vuelvo a intentar en un minuto.
+				{live.length > 0 ? m.errorWithData : m.errorNoData}
+				{m.retry}
 			</p>
 		{:else if stale}
 			<p role="status" class="rounded-2xl border border-busy-bar bg-card p-4 text-sm">
-				El Concello lleva un rato sin publicar datos nuevos, así que la ocupación real puede ser
-				distinta.
+				{m.stale}
 			</p>
 		{/if}
 
@@ -182,9 +208,9 @@
 			<div
 				class="inline-flex rounded-full border border-line bg-card p-1 text-sm font-semibold"
 				role="group"
-				aria-label="Vista"
+				aria-label={m.view}
 			>
-				{#each [['list', 'Lista'], ['map', 'Mapa']] as const as [value, label] (value)}
+				{#each [['list', m.list], ['map', m.map]] as const as [value, label] (value)}
 					<button
 						type="button"
 						aria-pressed={view === value}
@@ -202,7 +228,7 @@
 									? 'border-bg/60'
 									: 'border-line text-muted'}"
 							>
-								beta
+								{m.beta}
 							</span>
 						{/if}
 					</button>
@@ -211,7 +237,7 @@
 
 			<label class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
 				<input type="checkbox" bind:checked={showWithoutData} class="h-5 w-5 accent-free-bar" />
-				Ver también los parkings sin datos en tiempo real
+				{m.showWithoutData}
 			</label>
 		</div>
 
@@ -222,26 +248,28 @@
 				{/each}
 			</ul>
 		{:else if view === 'map'}
-			<h2 class="sr-only">Mapa de parkings</h2>
-			<ParkingMap parkings={showWithoutData ? parkings : allWithData} />
+			<h2 class="sr-only">{m.mapHeading}</h2>
+			<!-- Los textos de Leaflet se fijan al crearlo: con otro idioma se crea de nuevo -->
+			{#key lang}
+				<ParkingMap parkings={showWithoutData ? parkings : allWithData} />
+			{/key}
 			<p class="text-[13px] text-muted">
-				El mapa está en pruebas. Toca un parking para ver sus plazas y cómo llegar; los números son
-				las plazas libres. La misma información está en la vista de lista.
+				{m.mapNote}
 			</p>
 		{:else}
 			{#if favoriteList.length > 0}
 				<div>
-					<h2 class="font-display text-2xl font-bold">Favoritos</h2>
-					<p class="mt-1 text-sm text-muted">Se guardan solo en este navegador.</p>
+					<h2 class="font-display text-2xl font-bold">{m.favorites}</h2>
+					<p class="mt-1 text-sm text-muted">{m.favoritesNote}</p>
 				</div>
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each favoriteList as parking (parking.id)}
 						<li><ParkingCard {parking} {now} /></li>
 					{/each}
 				</ul>
-				<h2 class="mt-6 font-display text-2xl font-bold">Resto de parkings</h2>
+				<h2 class="mt-6 font-display text-2xl font-bold">{m.rest}</h2>
 			{:else}
-				<h2 class="sr-only">Parkings con datos en tiempo real</h2>
+				<h2 class="sr-only">{m.withDataHeading}</h2>
 			{/if}
 			{#if withData.length > 0}
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -250,16 +278,13 @@
 					{/each}
 				</ul>
 			{:else if allWithData.length === 0}
-				<p class="text-muted">Ahora mismo ningún parking está publicando su ocupación.</p>
+				<p class="text-muted">{m.noneLive}</p>
 			{/if}
 
 			{#if showWithoutData && withoutData.length > 0}
 				<div class="mt-6">
-					<h2 class="font-display text-2xl font-bold">Sin datos en tiempo real</h2>
-					<p class="mt-1 text-sm text-muted">
-						Estos {withoutData.length} parkings no publican su ocupación, pero aquí tienes cómo llegar
-						y cómo contactar con ellos.
-					</p>
+					<h2 class="font-display text-2xl font-bold">{m.withoutDataHeading}</h2>
+					<p class="mt-1 text-sm text-muted">{m.withoutDataNote(withoutData.length)}</p>
 				</div>
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each withoutData as parking (parking.id)}

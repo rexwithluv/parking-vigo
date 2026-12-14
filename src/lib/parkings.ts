@@ -239,14 +239,6 @@ export function levelOf(live: LiveData | null): Level {
 	return 'free';
 }
 
-export const LEVEL_LABEL: Record<Level, string> = {
-	free: 'Con sitio',
-	busy: 'Se llena',
-	'almost-full': 'Casi lleno',
-	full: 'Lleno',
-	unknown: 'Sin datos'
-};
-
 /** La lectura más reciente entre todos los parkings. */
 export function latestUpdate(parkings: Parking[]): Date | null {
 	let latest: Date | null = null;
