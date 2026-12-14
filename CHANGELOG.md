@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.4.0](https://github.com/rexwithluv/parking-vigo/compare/v1.3.0...v1.4.0) (2026-12-14)
+
+### Novedades
+
+* favoritos con estrella en lugar de Fijar arriba ([ca447c8](https://github.com/rexwithluv/parking-vigo/commit/ca447c826404f9b5dc90d9dbd0008c3a27d6d014))
+
 ## [1.3.0](https://github.com/rexwithluv/parking-vigo/compare/v1.2.0...v1.3.0) (2026-12-14)
 
 ### Novedades
