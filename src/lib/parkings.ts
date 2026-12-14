@@ -97,16 +97,55 @@ function capitalize(s: string): string {
 		);
 }
 
+// Tipos de vía que el Concello abrevia
+const STREET_TYPES: Record<string, string> = { avda: 'Avenida', rua: 'Rúa', srua: 'Rúa' };
+
+// Palabras que el Concello publica sin tilde. Solo nombres propios inequívocos de las calles de
+// Vigo, para no poner tildes donde no van.
+const ACCENTS: Record<string, string> = {
+	america: 'América',
+	barbon: 'Barbón',
+	barcena: 'Bárcena',
+	canovas: 'Cánovas',
+	colon: 'Colón',
+	estacion: 'Estación',
+	garcia: 'García',
+	mexico: 'México',
+	rios: 'Ríos',
+	rosalia: 'Rosalía',
+	travesia: 'Travesía',
+	urzaiz: 'Urzáiz',
+	velazquez: 'Velázquez',
+	via: 'Vía'
+};
+
+/**
+ * Las calles llegan en mayúsculas, sin tildes y con el artículo al final ("RUA GROVE (O)"). Se
+ * dejan como se escriben: "Rúa O Grove, 1, 36209".
+ */
 export function formatAddress(info: ParkingInfoDto): string | null {
-	const street = text(info.calle);
-	if (!street) return null;
+	const raw = text(info.calle);
+	if (!raw) return null;
+
+	let street = raw.replace(/\s+/g, ' ');
+	// El artículo entre paréntesis va delante del nombre: "RUA GROVE (O)" -> "RUA O GROVE"
+	street = street.replace(/^(\S+) (.+?) \((\p{L}+)\)$/u, '$1 $3 $2');
+	// Tipo de vía repetido: "PRAZA PRAZA DO REI"
+	street = street.replace(/^(\S+) \1\b/i, '$1');
+
+	const words = capitalize(street).split(' ');
+	const type = STREET_TYPES[words[0].toLocaleLowerCase('es-ES')];
+	if (type) words[0] = type;
+	const address = words
+		.map((word, i) => (i > 0 && ACCENTS[word.toLocaleLowerCase('es-ES')]) || word)
+		.join(' ');
+
+	const parts = [address];
 	const number = text(info.numero);
+	if (number && number !== '0') parts.push(number);
 	const cp = text(info.codigo_postal);
-	// Las calles llegan sin tilde ("RUA AREAL") y alguna con errata ("SRUA"): «Rúa» es como se escriben
-	let address = capitalize(street).replace(/^S?rua\b/i, 'Rúa');
-	if (number && number !== '0') address += ` ${number}`;
-	if (cp) address += `, ${cp}`;
-	return address;
+	if (cp) parts.push(cp);
+	return parts.join(', ');
 }
 
 export function normalizeWeb(web: unknown): string | null {

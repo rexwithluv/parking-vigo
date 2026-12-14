@@ -1,25 +1,27 @@
-# Parking-Vigo | Plazas Libres en Tiempo Real
+# Parking Vigo: plazas libres en tiempo real
 
 ![Svelte](https://img.shields.io/badge/sveltekit-%23f1413d.svg?style=for-the-badge&logo=svelte&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![JSON](https://img.shields.io/badge/JSON-%23000000.svg?style=for-the-badge&logo=json)
 
-Una aplicación web para consultar la ocupación y el número de plazas libres en varios parkings principales de la ciudad de Vigo, Galicia. Esta aplicación toma los datos públicos del sitio web oficial del [Ayuntamiento de Vigo](https://datos-ckan.vigo.org/dataset/t-parking-real/resource/2b58ebc4-5a74-4ddc-bbfb-2376530390c3) y los muestra de forma más amigable.
+Una web para saber cuántas plazas libres quedan en los parkings de Vigo. Toma los [datos abiertos del Concello de Vigo](https://datos-ckan.vigo.org/dataset/t-parking-real) y los muestra de forma más clara, pensada sobre todo para el móvil.
 
-El proyecto está desplegado y es accesible en la siguiente URL -> **[https://rexwithluv.dev/parking-vigo](https://rexwithluv.dev/parking-vigo)**
+Está publicada en **[rexwithluv.dev/parking-vigo](https://rexwithluv.dev/parking-vigo)**.
 
 ## Qué hace
 
 - Muestra las plazas libres y la ocupación de los parkings que publican datos en tiempo real, con un color y un texto según lo lleno que esté (no solo el color).
 - Junta los dos conjuntos de datos del Concello (`parkings-ocupacion.json` y `aparcamientos-od.json`) por su identificador, así que cada parking sale una sola vez y con su dirección, teléfono y web.
 - Botón **Cómo llegar** en cada parking, que abre la ruta en Google Maps.
+- **Favoritos** con una estrella: salen siempre arriba y se guardan solo en el navegador.
 - Vista de **mapa (beta)** con las plazas libres de cada parking, como complemento a la lista. Usa teselas de OpenStreetMap y solo se cargan si abres el mapa.
 - Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.
 - Se actualiza cada minuto (y deja de pedir datos con la pestaña en segundo plano).
-- Modo oscuro según el sistema y se puede instalar en el móvil como app (PWA). Sin modo sin conexión a propósito: sin red, la ocupación de hace un rato engaña más que ayuda.
+- Modo oscuro según el sistema y se puede instalar en el móvil como app. No funciona sin conexión a propósito: sin red, la ocupación de hace un rato engaña más que ayuda.
+- Accesible (WCAG AA): contraste comprobado en los tests y revisión automática con axe en las pruebas E2E.
 
-## Uso y Desarrollo
+## Desarrollo
 
 Necesitas Node 24 (`.nvmrc`).
 
@@ -67,6 +69,10 @@ docker run --rm -p 8080:8080 parking-vigo
 ```
 
 Y abre `http://localhost:8080/parking-vigo/`.
+
+## Datos
+
+Fuente de los datos: [Concello de Vigo](https://datos.vigo.org), con licencia Open Data Commons Attribution. La web junta la ocupación y la ficha de cada parking, da formato a las direcciones y oculta las lecturas que llevan más de dos horas sin actualizarse. Los ficheros de `e2e/fixtures/` son una copia de esos datos para las pruebas. Esta web no es del Concello ni está respaldada por él.
 
 ## Roadmap
 

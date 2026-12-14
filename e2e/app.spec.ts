@@ -10,7 +10,7 @@ test.describe('lista', () => {
 
 		await expect(page.locator('article')).toHaveCount(12);
 		await expect(
-			page.getByText(/^Datos de las \d{2}:\d{2}, hace menos de un minuto/)
+			page.getByText(/^Datos de las? \d{2}:\d{2}, hace menos de un minuto/)
 		).toBeVisible();
 		await expect(card(page, 'Parking Calvario')).toContainText('Se llena');
 		await expect(card(page, 'Parking Portugal')).toContainText('Casi lleno');
@@ -85,7 +85,9 @@ test.describe('datos del Concello', () => {
 	test('avisa si no llegan', async ({ page }) => {
 		await mockData(page, { liveFails: true });
 		await page.goto('');
-		await expect(page.getByRole('alert')).toContainText('No se han podido actualizar los datos');
+		await expect(page.getByRole('alert')).toContainText(
+			'No se han podido descargar los datos del Concello. Lo vuelvo a intentar en un minuto.'
+		);
 	});
 
 	test('avisa si son antiguos y oculta las lecturas congeladas', async ({ page }) => {
