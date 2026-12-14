@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.2.0](https://github.com/rexwithluv/parking-vigo/compare/v1.1.1...v1.2.0) (2026-12-14)
+
+### Novedades
+
+* mapa (beta) con las plazas libres de cada parking ([14ea568](https://github.com/rexwithluv/parking-vigo/commit/14ea56813e7502d1c032fd0f03034a908f29158f))
+
 ## [1.1.1](https://github.com/rexwithluv/parking-vigo/compare/v1.1.0...v1.1.1) (2026-12-13)
 
 ### Arreglos
