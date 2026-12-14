@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { directionsUrl, LEVEL_LABEL, levelOf, type Level, type Parking } from '@/parkings';
-	import { pinned } from '@/pinned.svelte';
+	import { favorites } from '@/favorites.svelte';
 
 	let { parking, now }: { parking: Parking; now: Date } = $props();
 
 	let live = $derived(parking.live);
 	let level = $derived(levelOf(live));
 	let hasDetails = $derived(Boolean(parking.address || parking.phone || parking.web));
-	let isPinned = $derived(pinned.has(parking.id));
+	let isFavorite = $derived(favorites.has(parking.id));
 	let detailsOpen = $state(false);
 
 	// Algún parking deja de actualizarse mientras el resto sigue: se avisa en su tarjeta
@@ -89,7 +89,7 @@
 		</p>
 	{/if}
 
-	<!-- Los dos son texto subrayado, como los enlaces: se ve que se pueden tocar sin añadir iconos -->
+	<!-- Texto subrayado, como los enlaces: se ve que se puede tocar -->
 	<div class="-mt-2 -mb-3 flex items-start justify-between gap-3 text-[13px]">
 		{#if hasDetails}
 			<details class="min-w-0 flex-1 text-muted" bind:open={detailsOpen}>
@@ -121,13 +121,27 @@
 			<span></span>
 		{/if}
 
+		<!-- Estrella: hueca si no es favorito, rellena si lo es. El nombre accesible no cambia y el
+		     estado lo da aria-pressed. -->
 		<button
 			type="button"
-			onclick={() => pinned.toggle(parking.id)}
-			aria-label="{isPinned ? 'Quitar de fijados' : 'Fijar arriba'}: {parking.name}"
-			class="inline-flex min-h-11 shrink-0 cursor-pointer items-center font-medium text-ink underline decoration-muted decoration-1 underline-offset-4"
+			onclick={() => favorites.toggle(parking.id)}
+			aria-pressed={isFavorite}
+			aria-label="Favorito: {parking.name}"
+			title={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+			class="-mr-2.5 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full {isFavorite
+				? 'text-busy-bar'
+				: 'text-muted'}"
 		>
-			{isPinned ? 'Quitar de fijados' : 'Fijar arriba'}
+			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+				<path
+					d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.1 5.9L12 16.5l-5.3 2.9 1.1-5.9-4.4-4.1 6-.7z"
+					fill={isFavorite ? 'currentColor' : 'none'}
+					stroke="currentColor"
+					stroke-width="1.8"
+					stroke-linejoin="round"
+				/>
+			</svg>
 		</button>
 	</div>
 </article>

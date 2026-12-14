@@ -39,10 +39,10 @@
 			<p>
 				<strong class="text-ink">Sin cookies ni rastreo:</strong>
 				esta web no usa cookies, no tiene registro ni analítica y no guarda registros de visitas. Por
-				eso no hay aviso de cookies. Lo único que guarda es la lista de parkings que fijas, y la guarda
-				en tu propio navegador: no sale de tu dispositivo y se borra al quitar los fijados o los datos
-				del sitio. Las visitas pasan por Cloudflare, que protege el servidor y por eso recibe tu dirección
-				IP.
+				eso no hay aviso de cookies. Lo único que guarda es la lista de parkings que marcas como favoritos,
+				y la guarda en tu propio navegador: no sale de tu dispositivo y se borra al quitarlos o al borrar
+				los datos del sitio. Las visitas pasan por Cloudflare, que protege el servidor y por eso recibe
+				tu dirección IP.
 			</p>
 
 			<p>

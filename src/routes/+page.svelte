@@ -3,7 +3,7 @@
 	import Footer from '@/footer.svelte';
 	import ParkingCard from '@/parking-card.svelte';
 	import ParkingMap from '@/parking-map.svelte';
-	import { pinned } from '@/pinned.svelte';
+	import { favorites } from '@/favorites.svelte';
 	import {
 		fetchJsonArray,
 		INFO_URL,
@@ -40,10 +40,10 @@
 	let parkings = $derived(mergeParkings(live, info));
 	let sorted = $derived(sortByName(parkings));
 	let allWithData = $derived(sorted.filter((p) => p.live));
-	// Los fijados van arriba, tengan datos o no, y no se repiten abajo
-	let pinnedList = $derived(sorted.filter((p) => pinned.has(p.id)));
-	let withData = $derived(allWithData.filter((p) => !pinned.has(p.id)));
-	let withoutData = $derived(sorted.filter((p) => !p.live && !pinned.has(p.id)));
+	// Los favoritos van arriba, tengan datos o no, y no se repiten abajo
+	let favoriteList = $derived(sorted.filter((p) => favorites.has(p.id)));
+	let withData = $derived(allWithData.filter((p) => !favorites.has(p.id)));
+	let withoutData = $derived(sorted.filter((p) => !p.live && !favorites.has(p.id)));
 	let lastUpdate = $derived(latestUpdate(parkings));
 	let stale = $derived(isStale(lastUpdate, now));
 
@@ -100,7 +100,7 @@
 		};
 
 		if (location.hash === '#mapa') view = 'map';
-		const stopPinned = pinned.load();
+		const stopFavorites = favorites.load();
 
 		Promise.all([loadLive(), loadInfo()]).finally(() => (isLoading = false));
 		start();
@@ -112,7 +112,7 @@
 			stop();
 			clearInterval(clock);
 			document.removeEventListener('visibilitychange', onVisibility);
-			stopPinned();
+			stopFavorites();
 		};
 	});
 </script>
@@ -221,13 +221,13 @@
 				las plazas libres. La misma información está en la vista de lista.
 			</p>
 		{:else}
-			{#if pinnedList.length > 0}
+			{#if favoriteList.length > 0}
 				<div>
-					<h2 class="font-display text-2xl font-bold">Fijados</h2>
+					<h2 class="font-display text-2xl font-bold">Favoritos</h2>
 					<p class="mt-1 text-sm text-muted">Se guardan solo en este navegador.</p>
 				</div>
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
-					{#each pinnedList as parking (parking.id)}
+					{#each favoriteList as parking (parking.id)}
 						<li><ParkingCard {parking} {now} /></li>
 					{/each}
 				</ul>
