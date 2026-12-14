@@ -1,0 +1,199 @@
+import { expect, test } from '@playwright/test';
+import { expectAccessible, mockData, openApp, vigoStamp } from './helpers';
+
+const card = (page: import('@playwright/test').Page, name: string) =>
+	page.locator('article', { has: page.getByRole('heading', { name, exact: true }) });
+
+test.describe('lista', () => {
+	test('muestra los parkings con su estado y solo pide datos al Concello', async ({ page }) => {
+		const { hosts, errors } = await openApp(page);
+
+		await expect(page.locator('article')).toHaveCount(12);
+		await expect(
+			page.getByText(/^Datos de las \d{2}:\d{2}, hace menos de un minuto/)
+		).toBeVisible();
+		await expect(card(page, 'Parking Calvario')).toContainText('Se llena');
+		await expect(card(page, 'Parking Portugal')).toContainText('Casi lleno');
+		await expect(card(page, 'Parking Praza da Estrela')).toContainText('Lleno · 100 % ocupado');
+		await expect(card(page, 'Parking Areal')).toContainText('Con sitio');
+
+		// Orden alfabético
+		const names = await page.locator('article h3').allInnerTexts();
+		expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'es-ES')));
+
+		await expect(
+			card(page, 'Parking Areal').getByRole('link', { name: /Cómo llegar/ })
+		).toHaveAttribute(
+			'href',
+			/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=42\.\d+,-8\.\d+$/
+		);
+
+		expect([...hosts]).toEqual(['datos.vigo.org']);
+		expect(errors).toEqual([]);
+	});
+
+	test('enseña los parkings sin datos al marcar la casilla', async ({ page }) => {
+		await openApp(page);
+		await page.getByLabel('Ver también los parkings sin datos en tiempo real').check();
+		await expect(page.getByRole('heading', { name: 'Sin datos en tiempo real' })).toBeVisible();
+		await expect(page.locator('article')).toHaveCount(15);
+	});
+
+	test('despliega dirección y contacto', async ({ page }) => {
+		await openApp(page);
+		const areal = card(page, 'Parking Areal');
+		await areal.getByText('Ver dirección y contacto').click();
+		await expect(areal.getByText('Ocultar dirección y contacto')).toBeVisible();
+		await expect(areal.getByRole('link', { name: '986223225' })).toHaveAttribute(
+			'href',
+			'tel:986223225'
+		);
+	});
+});
+
+test.describe('favoritos', () => {
+	test('se marcan con la estrella, van arriba y se recuerdan', async ({ page }) => {
+		await openApp(page);
+		const star = page.getByRole('button', { name: 'Favorito: Parking Urzáiz' });
+		await expect(star).toHaveAttribute('aria-pressed', 'false');
+		await star.click();
+		await expect(star).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByRole('heading', { name: 'Favoritos' })).toBeVisible();
+		await expect(page.locator('article h3').first()).toHaveText('Parking Urzáiz');
+		// No se repite abajo
+		await expect(page.getByRole('heading', { name: 'Parking Urzáiz' })).toHaveCount(1);
+
+		await page.reload();
+		await expect(page.locator('article h3').first()).toHaveText('Parking Urzáiz');
+
+		await page.getByRole('button', { name: 'Favorito: Parking Urzáiz' }).click();
+		await expect(page.getByRole('heading', { name: 'Favoritos' })).toHaveCount(0);
+		expect(await page.evaluate(() => localStorage.length)).toBe(0);
+	});
+
+	test('recupera los fijados de la versión anterior', async ({ page }) => {
+		await page.addInitScript(() => {
+			if (!localStorage.getItem('parking-vigo:favoritos'))
+				localStorage.setItem('parking-vigo:fijados', '[5125]');
+		});
+		await openApp(page);
+		await expect(page.locator('article h3').first()).toHaveText('Parking Areal');
+	});
+});
+
+test.describe('datos del Concello', () => {
+	test('avisa si no llegan', async ({ page }) => {
+		await mockData(page, { liveFails: true });
+		await page.goto('');
+		await expect(page.getByRole('alert')).toContainText('No se han podido actualizar los datos');
+	});
+
+	test('avisa si son antiguos y oculta las lecturas congeladas', async ({ page }) => {
+		await openApp(page, {
+			liveRows: (rows) =>
+				rows.map((row) => ({
+					...row,
+					fechahora: vigoStamp(row.nombre === 'Parking Portugal' ? 240 : 40)
+				}))
+		});
+		await expect(
+			page.getByRole('status').filter({ hasText: 'lleva un rato sin publicar' })
+		).toBeVisible();
+		await expect(page.locator('article')).toHaveCount(11);
+		await expect(page.getByRole('heading', { name: 'Parking Portugal' })).toHaveCount(0);
+		await expect(card(page, 'Parking Areal')).toContainText('no se actualiza desde hace 40 min');
+	});
+});
+
+test.describe('privacidad', () => {
+	test('se lee entera y se cierra en el móvil', async ({ page }) => {
+		await openApp(page);
+		await page.getByRole('button', { name: 'Privacidad' }).click();
+		const dialog = page.getByRole('dialog', { name: 'Privacidad y datos' });
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByRole('button', { name: 'Entendido' })).toBeInViewport();
+		await expect(dialog.getByRole('link', { name: 'Concello de Vigo' })).toBeVisible();
+		await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+
+		await dialog.getByRole('button', { name: 'Cerrar' }).click();
+		await expect(dialog).toBeHidden();
+
+		await page.getByRole('button', { name: 'Privacidad' }).click();
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+	});
+});
+
+test.describe('mapa', () => {
+	test('muestra los parkings, se comparte con #mapa y vuelve a la lista', async ({ page }) => {
+		const { hosts, errors } = await openApp(page);
+		await page.getByRole('button', { name: /^Mapa/ }).click();
+		await expect(page).toHaveURL(/#mapa$/);
+		await expect(page.locator('.map-pin')).toHaveCount(12);
+		expect(hosts.has('tile.openstreetmap.org')).toBe(true);
+
+		// Con teclado: así también se comprueba que los marcadores se pueden usar sin ratón
+		await page
+			.getByRole('button', { name: 'Parking Areal: 201 plazas libres, con sitio' })
+			.press('Enter');
+		const popup = page.locator('.leaflet-popup');
+		await expect(popup).toContainText('Parking Areal');
+		await expect(popup).toContainText('201 libres de 285');
+
+		await page.getByRole('button', { name: 'Lista' }).click();
+		await expect(page).not.toHaveURL(/#mapa/);
+		await expect(page.locator('article')).toHaveCount(12);
+		expect(errors).toEqual([]);
+	});
+
+	test('se abre directamente con #mapa', async ({ page }) => {
+		await mockData(page);
+		await page.goto('#mapa');
+		await expect(page.locator('.map-pin')).toHaveCount(12);
+	});
+});
+
+test.describe('app instalable', () => {
+	test('manifiesto e iconos', async ({ page, request }) => {
+		await openApp(page);
+		const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+		const manifestUrl = new URL(href!, page.url());
+		const manifest = await (await request.get(manifestUrl.href)).json();
+		expect(manifest.display).toBe('standalone');
+		for (const icon of manifest.icons) {
+			const res = await request.get(new URL(icon.src, manifestUrl).href);
+			expect(res.headers()['content-type'], icon.src).toBe('image/png');
+		}
+		// Chrome comprueba el manifiesto (en incógnito, como aquí, no deja instalar pero sí validar)
+		const cdp = await page.context().newCDPSession(page);
+		const { errors } = await cdp.send('Page.getAppManifest');
+		expect(errors).toEqual([]);
+	});
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+	test.describe(`accesibilidad (${colorScheme === 'light' ? 'claro' : 'oscuro'})`, () => {
+		test.use({ colorScheme });
+
+		test('lista, detalles y favoritos', async ({ page }) => {
+			await openApp(page);
+			await page.getByLabel('Ver también los parkings sin datos en tiempo real').check();
+			await page.getByRole('button', { name: 'Favorito: Parking Areal' }).click();
+			await card(page, 'Parking Areal').getByText('Ver dirección y contacto').click();
+			await expectAccessible(page);
+		});
+
+		test('ventana de privacidad', async ({ page }) => {
+			await openApp(page);
+			await page.getByRole('button', { name: 'Privacidad' }).click();
+			await expectAccessible(page, 'dialog');
+		});
+
+		test('mapa con un parking abierto', async ({ page }) => {
+			await openApp(page, { path: '#mapa' });
+			await page.locator('.map-pin').first().click();
+			await expect(page.locator('.leaflet-popup')).toBeVisible();
+			await expectAccessible(page);
+		});
+	});
+}

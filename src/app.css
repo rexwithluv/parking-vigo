@@ -89,8 +89,12 @@
 		color: var(--ink);
 	}
 
+	/* Subrayados: en medio de un texto, el color solo no basta para distinguirlos (WCAG 1.4.1) */
 	a {
 		color: var(--link);
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
 	}
 	a:hover {
 		color: var(--link-hover);

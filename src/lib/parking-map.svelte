@@ -75,6 +75,9 @@
 					zIndexOffset: p.live ? 1000 : 0
 				})
 				.bindPopup(() => popupContent(p), { closeButton: true })
+				// Leaflet pone el texto en title, pero un lector de pantalla leería solo el número:
+				// el nombre accesible tiene que ser la frase entera
+				.on('add', (event) => event.target.getElement()?.setAttribute('aria-label', title))
 				.addTo(markers);
 		}
 		markers.addTo(map);

@@ -34,6 +34,15 @@ La aplicación estará disponible en `http://localhost:5173`. Antes de subir cam
 npm run lint && npm run check && npm test
 ```
 
+Las pruebas de extremo a extremo (Playwright) compilan la web con la ruta `/parking-vigo` y la prueban en un móvil simulado, con los datos del Concello sacados de `e2e/fixtures/`. Incluyen una revisión automática de accesibilidad (axe, WCAG AA) en tema claro y oscuro:
+
+```bash
+npx playwright install chromium   # solo la primera vez
+npm run test:e2e
+```
+
+En cada PR, el CI pasa las comprobaciones rápidas y, en paralelo, construye la imagen Docker, la arranca como en el clúster y lanza estas mismas pruebas contra ella.
+
 ## Despliegue
 
 Cada push a `main` (normalmente al fusionar una PR) lanza `.github/workflows/release.yaml`:

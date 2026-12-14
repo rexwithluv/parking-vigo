@@ -7,70 +7,75 @@ concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   checks:
+    uses: ./.github/workflows/checks.yaml
+
+  # La imagen que se publicará, arrancada como en el clúster (sin root y de solo lectura), y las
+  # pruebas de extremo a extremo contra ella. Así la web se compila una sola vez, dentro de Docker.
+  e2e:
+    name: Imagen Docker y pruebas E2E
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: docker/setup-buildx-action@v4
+
+      # La caché de main sirve para las PRs: si no cambian las dependencias, npm ci no se repite
+      - name: Construir la imagen
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: parking-vigo:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Arrancar como en el clúster
+        run: |
+          docker run -d --name web --read-only --tmpfs /tmp --tmpfs /var/cache/nginx \
+            -p 8080:8080 parking-vigo:ci
+          for i in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8080/parking-vigo/ && break; sleep 1; done
+          # La raíz redirige a la app
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8080/)" = \
+            "302 http://127.0.0.1:8080/parking-vigo/"
+
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Lint
-        run: npm run lint
+      - name: Navegador para las pruebas
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Type check
-        run: npm run check
+      - uses: actions/cache@v6
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright.outputs.version }}
 
-      - name: Tests
-        run: npm test
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps --only-shell chromium
 
-      - name: Build
-        run: BASE_PATH=/parking-vigo npm run build
+      - name: Pruebas E2E
+        run: npx playwright test
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8080/parking-vigo/
 
-  docker:
-    name: Imagen Docker
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
+      - name: Registros de nginx
+        if: failure()
+        run: docker logs web
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      # La misma imagen que se publicará, arrancada como en el clúster (sin root y de solo lectura)
-      - name: Build and smoke test
-        run: |
-          docker build -t parking-vigo:ci .
-          docker run -d --name web --read-only --tmpfs /tmp --tmpfs /var/cache/nginx \
-            -p 8080:8080 parking-vigo:ci
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/parking-vigo/ >/dev/null && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8080/parking-vigo/ | grep -q '<html lang="es-ES">'
-          curl -fsS http://127.0.0.1:8080/parking-vigo/manifest.json >/dev/null
-                    docker logs web
-
-  manifests:
-    name: Manifiestos (kustomize)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      # Lo mismo que aplicará `kubectl apply -k .`
-      - name: Render with kustomize
-        run: |
-          kubectl kustomize . > /tmp/parking-vigo.yaml
-          grep -E "^kind:" /tmp/parking-vigo.yaml | sort | uniq -c
+      - name: Guardar el resultado de las pruebas
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-resultados
+          path: test-results/
+          retention-days: 7
