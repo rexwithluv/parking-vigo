@@ -61,5 +61,4 @@ Y abre `http://localhost:8080/parking-vigo/`.
 
 ## Roadmap
 
-- Sacar el mapa de beta: valorar teselas propias o de un proveedor con mejor política de uso que los servidores de OpenStreetMap.
-- Ordenar por cercanía usando la ubicación del dispositivo.
+Lo pendiente está en las [issues](https://github.com/rexwithluv/parking-vigo/issues). Lo más próximo: traducción al gallego, ordenar por cercanía y sacar el mapa de beta.
