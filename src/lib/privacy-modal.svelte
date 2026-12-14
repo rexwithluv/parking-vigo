@@ -29,7 +29,8 @@
 			<p>
 				<strong class="text-ink">Sin cookies ni rastreo:</strong>
 				esta web no usa cookies, no guarda nada en tu navegador, no tiene registro ni analítica y no guarda
-				registros de visitas. Por eso no hay aviso de cookies.
+				registros de visitas. Por eso no hay aviso de cookies. Las visitas pasan por Cloudflare, que protege
+				el servidor y por eso recibe tu dirección IP.
 			</p>
 
 			<p>
