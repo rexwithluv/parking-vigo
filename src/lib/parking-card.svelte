@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { directionsUrl, LEVEL_LABEL, levelOf, type Level, type Parking } from '@/parkings';
+	import { pinned } from '@/pinned.svelte';
 
 	let { parking, now }: { parking: Parking; now: Date } = $props();
 
 	let live = $derived(parking.live);
 	let level = $derived(levelOf(live));
 	let hasDetails = $derived(Boolean(parking.address || parking.phone || parking.web));
+	let isPinned = $derived(pinned.has(parking.id));
+	let detailsOpen = $state(false);
 
 	// Algún parking deja de actualizarse mientras el resto sigue: se avisa en su tarjeta
 	let staleMinutes = $derived(
@@ -72,7 +75,7 @@
 			href={directionsUrl(parking)}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="inline-flex min-h-11 shrink-0 items-center font-semibold"
+			class="inline-flex min-h-11 shrink-0 items-center font-semibold underline decoration-1 underline-offset-4"
 		>
 			Cómo llegar<span class="sr-only"> a {parking.name} (se abre en Google Maps)</span>
 		</a>
@@ -86,29 +89,45 @@
 		</p>
 	{/if}
 
-	{#if hasDetails}
-		<details class="-mt-2 -mb-3 text-[13px] text-muted">
-			<summary class="flex min-h-11 cursor-pointer items-center font-medium text-ink select-none">
-				Dirección y contacto
-			</summary>
-			<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pb-1">
-				{#if parking.address}
-					<dt>Dirección</dt>
-					<dd class="text-ink">{parking.address}</dd>
-				{/if}
-				{#if parking.phone}
-					<dt>Teléfono</dt>
-					<dd><a href="tel:{parking.phone}">{parking.phone}</a></dd>
-				{/if}
-				{#if parking.web}
-					<dt>Web</dt>
-					<dd class="truncate">
-						<a href={parking.web} target="_blank" rel="noopener noreferrer"
-							>{parking.web.replace(/^https?:\/\//, '')}</a
-						>
-					</dd>
-				{/if}
-			</dl>
-		</details>
-	{/if}
+	<!-- Los dos son texto subrayado, como los enlaces: se ve que se pueden tocar sin añadir iconos -->
+	<div class="-mt-2 -mb-3 flex items-start justify-between gap-3 text-[13px]">
+		{#if hasDetails}
+			<details class="min-w-0 flex-1 text-muted" bind:open={detailsOpen}>
+				<summary
+					class="flex min-h-11 cursor-pointer list-none items-center font-medium text-ink underline decoration-muted decoration-1 underline-offset-4 select-none [&::-webkit-details-marker]:hidden"
+				>
+					{detailsOpen ? 'Ocultar dirección y contacto' : 'Ver dirección y contacto'}
+				</summary>
+				<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pb-3">
+					{#if parking.address}
+						<dt>Dirección</dt>
+						<dd class="text-ink">{parking.address}</dd>
+					{/if}
+					{#if parking.phone}
+						<dt>Teléfono</dt>
+						<dd><a href="tel:{parking.phone}">{parking.phone}</a></dd>
+					{/if}
+					{#if parking.web}
+						<dt>Web</dt>
+						<dd class="truncate">
+							<a href={parking.web} target="_blank" rel="noopener noreferrer"
+								>{parking.web.replace(/^https?:\/\//, '')}</a
+							>
+						</dd>
+					{/if}
+				</dl>
+			</details>
+		{:else}
+			<span></span>
+		{/if}
+
+		<button
+			type="button"
+			onclick={() => pinned.toggle(parking.id)}
+			aria-label="{isPinned ? 'Quitar de fijados' : 'Fijar arriba'}: {parking.name}"
+			class="inline-flex min-h-11 shrink-0 cursor-pointer items-center font-medium text-ink underline decoration-muted decoration-1 underline-offset-4"
+		>
+			{isPinned ? 'Quitar de fijados' : 'Fijar arriba'}
+		</button>
+	</div>
 </article>
