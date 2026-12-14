@@ -208,3 +208,8 @@
 		color: var(--ink);
 	}
 }
+
+/* Con una ventana abierta, la página de detrás no se mueve */
+body:has(dialog[open]) {
+	overflow: hidden;
+}

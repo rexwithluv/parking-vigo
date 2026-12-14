@@ -3,6 +3,7 @@
 	import Footer from '@/footer.svelte';
 	import ParkingCard from '@/parking-card.svelte';
 	import ParkingMap from '@/parking-map.svelte';
+	import { pinned } from '@/pinned.svelte';
 	import {
 		fetchJsonArray,
 		INFO_URL,
@@ -37,8 +38,12 @@
 	}
 
 	let parkings = $derived(mergeParkings(live, info));
-	let withData = $derived(sortByName(parkings).filter((p) => p.live));
-	let withoutData = $derived(sortByName(parkings).filter((p) => !p.live));
+	let sorted = $derived(sortByName(parkings));
+	let allWithData = $derived(sorted.filter((p) => p.live));
+	// Los fijados van arriba, tengan datos o no, y no se repiten abajo
+	let pinnedList = $derived(sorted.filter((p) => pinned.has(p.id)));
+	let withData = $derived(allWithData.filter((p) => !pinned.has(p.id)));
+	let withoutData = $derived(sorted.filter((p) => !p.live && !pinned.has(p.id)));
 	let lastUpdate = $derived(latestUpdate(parkings));
 	let stale = $derived(isStale(lastUpdate, now));
 
@@ -95,6 +100,7 @@
 		};
 
 		if (location.hash === '#mapa') view = 'map';
+		const stopPinned = pinned.load();
 
 		Promise.all([loadLive(), loadInfo()]).finally(() => (isLoading = false));
 		start();
@@ -106,6 +112,7 @@
 			stop();
 			clearInterval(clock);
 			document.removeEventListener('visibilitychange', onVisibility);
+			stopPinned();
 		};
 	});
 </script>
@@ -208,20 +215,33 @@
 			</ul>
 		{:else if view === 'map'}
 			<h2 class="sr-only">Mapa de parkings</h2>
-			<ParkingMap parkings={showWithoutData ? parkings : withData} />
+			<ParkingMap parkings={showWithoutData ? parkings : allWithData} />
 			<p class="text-[13px] text-muted">
 				El mapa está en pruebas. Toca un parking para ver sus plazas y cómo llegar; los números son
 				las plazas libres. La misma información está en la vista de lista.
 			</p>
 		{:else}
-			<h2 class="sr-only">Parkings con datos en tiempo real</h2>
+			{#if pinnedList.length > 0}
+				<div>
+					<h2 class="font-display text-2xl font-bold">Fijados</h2>
+					<p class="mt-1 text-sm text-muted">Se guardan solo en este navegador.</p>
+				</div>
+				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					{#each pinnedList as parking (parking.id)}
+						<li><ParkingCard {parking} {now} /></li>
+					{/each}
+				</ul>
+				<h2 class="mt-6 font-display text-2xl font-bold">Resto de parkings</h2>
+			{:else}
+				<h2 class="sr-only">Parkings con datos en tiempo real</h2>
+			{/if}
 			{#if withData.length > 0}
 				<ul class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each withData as parking (parking.id)}
 						<li><ParkingCard {parking} {now} /></li>
 					{/each}
 				</ul>
-			{:else}
+			{:else if allWithData.length === 0}
 				<p class="text-muted">Ahora mismo ningún parking está publicando su ocupación.</p>
 			{/if}
 
