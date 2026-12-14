@@ -283,6 +283,39 @@ test.describe('gallego', () => {
 	});
 });
 
+test.describe('tema', () => {
+	test.use({ colorScheme: 'dark' });
+
+	test('sigue al sistema, se puede elegir a mano y se recuerda', async ({ page }) => {
+		await openApp(page);
+		const html = page.locator('html');
+		const button = (name: string) => page.getByRole('button', { name, exact: true });
+		const stored = () => page.evaluate(() => localStorage.getItem('parking-vigo:tema'));
+
+		await expect(html).toHaveAttribute('data-theme', 'dark');
+		await expect(button('Automático')).toHaveAttribute('aria-pressed', 'true');
+
+		await button('Claro').click();
+		await expect(html).toHaveAttribute('data-theme', 'light');
+		await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(241, 233, 218)');
+		await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute(
+			'content',
+			'#f1e9da'
+		);
+		expect(await stored()).toBe('light');
+
+		// Se aplica antes de pintar: nada más cargar el HTML ya está en claro
+		await page.reload({ waitUntil: 'commit' });
+		await expect(html).toHaveAttribute('data-theme', 'light');
+		await expect(button('Claro')).toHaveAttribute('aria-pressed', 'true');
+
+		// En automático no se guarda nada
+		await button('Automático').click();
+		await expect(html).toHaveAttribute('data-theme', 'dark');
+		expect(await stored()).toBeNull();
+	});
+});
+
 test.describe('app instalable', () => {
 	test('manifiesto e iconos', async ({ page, request }) => {
 		await openApp(page);

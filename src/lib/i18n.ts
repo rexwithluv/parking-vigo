@@ -113,13 +113,15 @@ const es = {
 	dataSource: 'Fuente de los datos:',
 	openData: '(datos abiertos). No es una web del Concello.',
 	privacy: 'Privacidad',
+	theme: 'Tema',
+	themes: { auto: 'Automático', light: 'Claro', dark: 'Oscuro' },
 
 	privacyTitle: 'Privacidad y datos',
 	close: 'Cerrar',
 	understood: 'Entendido',
 	noTrackingTitle: 'Sin cookies ni rastreo:',
 	noTracking:
-		'esta web no usa cookies, no tiene registro ni analítica y no guarda registros de visitas. Por eso no hay aviso de cookies. Lo único que guarda es la lista de parkings que marcas como favoritos, y la guarda en tu propio navegador: no sale de tu dispositivo y se borra al quitarlos o al borrar los datos del sitio. Las visitas pasan por Cloudflare, que protege el servidor y por eso recibe tu dirección IP.',
+		'esta web no usa cookies, no tiene registro ni analítica y no guarda registros de visitas. Por eso no hay aviso de cookies. Lo único que guarda, y solo en tu propio navegador, es la lista de parkings que marcas como favoritos y el tema claro u oscuro si lo eliges a mano: no sale de tu dispositivo y se borra al quitarlos, al volver al tema automático o al borrar los datos del sitio. Las visitas pasan por Cloudflare, que protege el servidor y por eso recibe tu dirección IP.',
 	locationTitle: 'Ubicación:',
 	location:
 		'solo se pide si pulsas «Ordenar por cercanía». Se usa en tu navegador para calcular a qué distancia está cada parking: no se envía a ningún sitio ni se guarda, y al recargar la página se olvida. Para averiguarla, tu navegador o tu móvil pueden usar su propio servicio de ubicación.',
@@ -234,13 +236,15 @@ const gl: Messages = {
 	dataSource: 'Fonte dos datos:',
 	openData: '(datos abertos). Non é unha web do Concello.',
 	privacy: 'Privacidade',
+	theme: 'Tema',
+	themes: { auto: 'Automático', light: 'Claro', dark: 'Escuro' },
 
 	privacyTitle: 'Privacidade e datos',
 	close: 'Pechar',
 	understood: 'Entendido',
 	noTrackingTitle: 'Sen cookies nin rastrexo:',
 	noTracking:
-		'esta web non usa cookies, non ten rexistro nin analítica e non garda rexistros de visitas. Por iso non hai aviso de cookies. O único que garda é a lista de aparcadoiros que marcas como favoritos, e gárdaa no teu propio navegador: non sae do teu dispositivo e bórrase ao quitalos ou ao borrar os datos do sitio. As visitas pasan por Cloudflare, que protexe o servidor e por iso recibe o teu enderezo IP.',
+		'esta web non usa cookies, non ten rexistro nin analítica e non garda rexistros de visitas. Por iso non hai aviso de cookies. O único que garda, e só no teu propio navegador, é a lista de aparcadoiros que marcas como favoritos e o tema claro ou escuro se o escolles a man: non sae do teu dispositivo e bórrase ao quitalos, ao volver ao tema automático ou ao borrar os datos do sitio. As visitas pasan por Cloudflare, que protexe o servidor e por iso recibe o teu enderezo IP.',
 	locationTitle: 'Localización:',
 	location:
 		'só se pide se premes «Ordenar por proximidade». Úsase no teu navegador para calcular a que distancia está cada aparcadoiro: non se envía a ningún sitio nin se garda, e ao recargar a páxina esquécese. Para sabela, o teu navegador ou o teu móbil poden usar o seu propio servizo de localización.',

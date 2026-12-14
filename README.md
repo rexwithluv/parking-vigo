@@ -20,7 +20,7 @@ Está publicada en **[rexwithluv.dev/parking-vigo](https://rexwithluv.dev/parkin
 - Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.
 - Se actualiza cada minuto (y deja de pedir datos con la pestaña en segundo plano).
 - En castellano y en gallego (`/parking-vigo/gl/`), con un enlace arriba para cambiar de idioma. Los textos están en `src/lib/i18n.ts`.
-- Modo oscuro según el sistema y se puede instalar en el móvil como app. No funciona sin conexión a propósito: sin red, la ocupación de hace un rato engaña más que ayuda.
+- Tema claro u oscuro: por defecto el del sistema, y en el pie se puede elegir a mano (solo entonces se guarda la elección en el navegador). Se puede instalar en el móvil como app. No funciona sin conexión a propósito: sin red, la ocupación de hace un rato engaña más que ayuda.
 - Accesible (WCAG AA): contraste comprobado en los tests y revisión automática con axe en las pruebas E2E.
 
 ## Desarrollo

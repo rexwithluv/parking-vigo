@@ -6,6 +6,19 @@
 		<meta name="color-scheme" content="light dark" />
 		<meta name="theme-color" content="#f1e9da" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#151617" media="(prefers-color-scheme: dark)" />
+		<script>
+			// Tema antes de pintar, para que no parpadee. Misma regla que src/lib/theme.svelte.ts
+			(function () {
+				var choice = null;
+				try {
+					choice = localStorage.getItem('parking-vigo:tema');
+				} catch (e) {}
+				var dark =
+					choice === 'dark' ||
+					(choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+			})();
+		</script>
 
 		%sveltekit.head%
 	</head>
