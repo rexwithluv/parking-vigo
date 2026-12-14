@@ -1,8 +1,34 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible, mockData, openApp, vigoStamp } from './helpers';
 
-const card = (page: import('@playwright/test').Page, name: string) =>
+const card = (page: Page, name: string) =>
 	page.locator('article', { has: page.getByRole('heading', { name, exact: true }) });
+
+/** Parkings que hay en el mapa, contando los que van dentro de un grupo. */
+async function parkingsOnMap(page: Page): Promise<number> {
+	const groups = await page.locator('.map-group-count').allInnerTexts();
+	const single = await page.locator('.map-pin:not(.map-group)').count();
+	return single + groups.reduce((sum, n) => sum + Number(n), 0);
+}
+
+/**
+ * Abre con el teclado el marcador de un parking. Si está dentro de un grupo, lo abre primero: el
+ * mapa se acerca y el grupo se separa (puede hacer falta más de una vez).
+ */
+async function openPin(page: Page, name: string): Promise<void> {
+	for (let attempt = 0; attempt < 6; attempt++) {
+		const pin = page.getByRole('button', { name: new RegExp(`^${name}: `) });
+		if ((await pin.count()) > 0) return pin.press('Enter');
+
+		const group = page.getByRole('button', { name: new RegExp(`[jx]untos: .*${name}`) });
+		const label = await group.getAttribute('aria-label');
+		await group.press('Enter');
+		// Tras acercar el mapa, el foco pasa al marcador que contiene el primer parking del grupo
+		await expect(page.getByRole('button', { name: label!, exact: true })).toHaveCount(0);
+		await expect(page.locator('.leaflet-marker-icon:focus')).toHaveCount(1);
+	}
+	throw new Error(`${name} no se separa del grupo`);
+}
 
 test.describe('lista', () => {
 	test('muestra los parkings con su estado y solo pide datos al Concello', async ({ page }) => {
@@ -131,13 +157,21 @@ test.describe('mapa', () => {
 		const { hosts, errors } = await openApp(page);
 		await page.getByRole('button', { name: /^Mapa/ }).click();
 		await expect(page).toHaveURL(/#mapa$/);
-		await expect(page.locator('.map-pin')).toHaveCount(12);
+		// En el centro se tapan entre sí y salen agrupados, pero están todos
+		await expect(page.locator('.map-group').first()).toBeVisible();
+		expect(await parkingsOnMap(page)).toBe(12);
 		expect(hosts.has('tile.openstreetmap.org')).toBe(true);
+		await expect(
+			page.getByRole('button', { name: /^\d+ parkings juntos: .* plazas libres entre todos/ })
+		).not.toHaveCount(0);
 
 		// Con teclado: así también se comprueba que los marcadores se pueden usar sin ratón
-		await page
-			.getByRole('button', { name: 'Parking Areal: 201 plazas libres, con sitio' })
-			.press('Enter');
+		await openPin(page, 'Parking Areal');
+		// El contenedor del marcador no tiene tamaño (la pastilla va posicionada), así que no
+		// cuenta como visible para Playwright
+		await expect(
+			page.getByRole('button', { name: 'Parking Areal: 201 plazas libres, con sitio' })
+		).toBeAttached();
 		const popup = page.locator('.leaflet-popup');
 		await expect(popup).toContainText('Parking Areal');
 		await expect(popup).toContainText('201 libres de 285');
@@ -151,7 +185,8 @@ test.describe('mapa', () => {
 	test('se abre directamente con #mapa', async ({ page }) => {
 		await mockData(page);
 		await page.goto('#mapa');
-		await expect(page.locator('.map-pin')).toHaveCount(12);
+		await expect(page.locator('.map-pin').first()).toBeVisible();
+		expect(await parkingsOnMap(page)).toBe(12);
 	});
 });
 
@@ -171,8 +206,8 @@ test.describe('gallego', () => {
 
 		// Mapa en gallego, también los controles de Leaflet
 		await page.getByRole('button', { name: /Mapa/ }).click();
-		await expect(page.getByRole('button', { name: 'Achegar' })).toBeVisible();
-		await page.getByRole('button', { name: /^Parking Areal: 201 prazas libres/ }).press('Enter');
+		await expect(page.getByRole('button', { name: 'Achegar', exact: true })).toBeVisible();
+		await openPin(page, 'Parking Areal');
 		await expect(page.getByRole('button', { name: 'Pechar' })).toBeVisible();
 		await expect(page.locator('.leaflet-popup')).toContainText('Como chegar');
 
@@ -180,7 +215,7 @@ test.describe('gallego', () => {
 		await page.getByRole('link', { name: 'Castellano' }).click();
 		await expect(page).toHaveURL(/\/parking-vigo\/#mapa$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
-		await expect(page.getByRole('button', { name: 'Acercar' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Acercar', exact: true })).toBeVisible();
 		await page.getByRole('button', { name: /Lista/ }).click();
 		await expect(page.getByRole('heading', { name: '¿Hay sitio para aparcar?' })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Galego' })).toHaveAttribute(
@@ -236,7 +271,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 		test('mapa con un parking abierto', async ({ page }) => {
 			await openApp(page, { path: '#mapa' });
-			await page.locator('.map-pin').first().click();
+			await openPin(page, 'Parking Areal');
 			await expect(page.locator('.leaflet-popup')).toBeVisible();
 			await expectAccessible(page);
 		});

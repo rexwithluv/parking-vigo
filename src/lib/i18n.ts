@@ -10,6 +10,11 @@ export type Lang = 'es' | 'gl';
 
 export const LOCALE: Record<Lang, string> = { es: 'es-ES', gl: 'gl-ES' };
 
+/** «A, B y C» o «A, B e C». */
+function listFormat(locale: string, items: string[]): string {
+	return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+}
+
 /** Lo que va justo antes y después de un enlace dentro de una frase. */
 interface Linked {
 	before: string;
@@ -86,6 +91,10 @@ const es = {
 	pinLive: (name: string, free: number, level: string) =>
 		`${name}: ${free} plazas libres, ${level.toLocaleLowerCase('es-ES')}`,
 	pinNoData: (name: string) => `${name}: sin datos en tiempo real`,
+	groupLabel: (names: string[], free: number | undefined) =>
+		`${names.length} parkings juntos: ${listFormat('es-ES', names)}. ${
+			free === undefined ? 'Sin datos en tiempo real' : `${free} plazas libres entre todos`
+		}. Toca para acercar el mapa.`,
 	popupFree: (free: number, total: number, level: string) =>
 		`${free} libres de ${total} · ${level}`,
 	mapAttribution: 'colaboradores de OpenStreetMap',
@@ -194,6 +203,10 @@ const gl: Messages = {
 	pinLive: (name, free, level) =>
 		`${name}: ${free} prazas libres, ${level.toLocaleLowerCase('gl-ES')}`,
 	pinNoData: (name) => `${name}: sen datos en tempo real`,
+	groupLabel: (names, free) =>
+		`${names.length} aparcadoiros xuntos: ${listFormat('gl-ES', names)}. ${
+			free === undefined ? 'Sen datos en tempo real' : `${free} prazas libres entre todos`
+		}. Toca para achegar o mapa.`,
 	popupFree: (free, total, level) => `${free} libres de ${total} · ${level}`,
 	mapAttribution: 'colaboradores de OpenStreetMap',
 	zoomIn: 'Achegar',
