@@ -66,7 +66,7 @@ export async function openApp(page: Page, options: MockOptions & { path?: string
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	page.on('pageerror', (e) => errors.push(e.message));
 	await page.goto(options.path ?? '');
-	await expect(page.getByText(/^Datos de las/)).toBeVisible();
+	await expect(page.getByText(/^Datos de las? /)).toBeVisible();
 	return { hosts, errors };
 }
 

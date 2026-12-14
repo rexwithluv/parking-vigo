@@ -49,6 +49,11 @@
 
 	const timeFormat = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
 
+	// "las 13:05", pero "la 01:05"
+	function clock(date: Date): string {
+		return `${date.getHours() === 1 ? 'la' : 'las'} ${timeFormat.format(date)}`;
+	}
+
 	function relative(date: Date): string {
 		const minutes = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 60_000));
 		if (minutes < 1) return 'hace menos de un minuto';
@@ -152,8 +157,7 @@
 				{#if isLoading}
 					Cargando datos…
 				{:else if lastUpdate}
-					Datos de las {timeFormat.format(lastUpdate)}, {relative(lastUpdate)}. Se actualizan solos
-					cada minuto.
+					Datos de {clock(lastUpdate)}, {relative(lastUpdate)}. Se actualizan solos cada minuto.
 				{:else}
 					Ahora mismo no llegan datos en tiempo real.
 				{/if}
@@ -162,9 +166,10 @@
 
 		{#if liveError}
 			<p role="alert" class="rounded-2xl border border-full-bar bg-card p-4 text-sm">
-				No se han podido actualizar los datos del Concello. {live.length > 0
-					? 'Se muestran los últimos que llegaron;'
-					: ''} lo vuelvo a intentar en un minuto.
+				{live.length > 0
+					? 'No se han podido actualizar los datos del Concello: se muestran los últimos que llegaron.'
+					: 'No se han podido descargar los datos del Concello.'}
+				Lo vuelvo a intentar en un minuto.
 			</p>
 		{:else if stale}
 			<p role="status" class="rounded-2xl border border-busy-bar bg-card p-4 text-sm">

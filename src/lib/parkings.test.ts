@@ -78,7 +78,7 @@ describe('mergeParkings', () => {
 		const urzaiz = merged.find((p) => p.id === 4756)!;
 		expect(urzaiz.name).toBe('Parking Urzáiz');
 		expect(urzaiz.live).toMatchObject({ free: 251, total: 463, occupancy: 46 });
-		expect(urzaiz.address).toBe('Rúa Urzaiz, 36201');
+		expect(urzaiz.address).toBe('Rúa Urzáiz, 36201');
 		expect(urzaiz.web).toBe('https://www.example.com');
 
 		const vialia = merged.filter((p) => p.name.toLowerCase().includes('vialia'));
@@ -103,7 +103,7 @@ describe('mergeParkings', () => {
 		const merged = mergeParkings([...live, nuevo], info);
 		expect(merged.find((p) => p.id === 4750)).toMatchObject({
 			name: 'Parking Alcampo II',
-			address: 'Avda Madrid',
+			address: 'Avenida Madrid',
 			live: { free: 251 }
 		});
 	});
@@ -142,7 +142,7 @@ describe('formatAddress / normalizeWeb', () => {
 	it('da formato a la dirección', () => {
 		expect(
 			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle: 'RUA GROVE (O)', numero: 1 })
-		).toBe('Rúa Grove (O) 1');
+		).toBe('Rúa O Grove, 1');
 		expect(formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0 })).toBeNull();
 		expect(
 			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle: 'RUA JENARO DE LA FUENTE' })
@@ -150,6 +150,18 @@ describe('formatAddress / normalizeWeb', () => {
 		expect(
 			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle: 'SRUA POLICARPO SANZ' })
 		).toBe('Rúa Policarpo Sanz');
+	});
+
+	it('pone el artículo delante, las tildes y el tipo de vía entero', () => {
+		const f = (calle: string, numero?: number, codigo_postal?: string) =>
+			formatAddress({ id: 1, nombre: 'x', lat: 0, lon: 0, calle, numero, codigo_postal });
+		expect(f('RUA MIRADOIRO (DO)', 2, '36210')).toBe('Rúa do Miradoiro, 2, 36210');
+		expect(f('PRAZA PRAZA DO REI', 0, '36202')).toBe('Praza do Rei, 36202');
+		expect(f('AVDA GARCIA BARBON', 54)).toBe('Avenida García Barbón, 54');
+		expect(f('RUA MONTERO RIOS')).toBe('Rúa Montero Ríos');
+		expect(f('AVDA GRAN VIA', 25)).toBe('Avenida Gran Vía, 25');
+		// La primera palabra no se toca: "Vía" solo lleva tilde como nombre
+		expect(f('PRAZA ESTACION')).toBe('Praza Estación');
 	});
 
 	it('añade https a la web', () => {

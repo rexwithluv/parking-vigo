@@ -48,14 +48,14 @@
 			<p>
 				<strong class="text-ink">Qué pide tu navegador a otros sitios:</strong>
 				los datos de los parkings los descarga directamente de datos.vigo.org, del Concello. Si abres
-				el mapa, descarga sus imágenes de los servidores de OpenStreetMap. Si tocas "Cómo llegar", se
+				el mapa, descarga sus imágenes de los servidores de OpenStreetMap. Si tocas «Cómo llegar», se
 				abre Google Maps. En cada caso ese servicio recibe tu dirección IP, como con cualquier web, y
 				aplica su propia política de privacidad. Las tipografías están en este mismo servidor.
 			</p>
 
 			<p>
 				<strong class="text-ink">Origen de los datos:</strong>
-				Fuente de los datos:
+				los publica como datos abiertos el
 				<a
 					href="https://datos.vigo.org"
 					class="font-semibold"
