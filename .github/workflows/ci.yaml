@@ -19,12 +19,16 @@ jobs:
   e2e:
     name: Imagen Docker y pruebas E2E
     runs-on: ubuntu-latest
+    # Suele tardar un minuto y medio; si algo se cuelga, que no ocupe el runner horas
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
       - uses: docker/setup-buildx-action@v4
 
-      # La caché de main sirve para las PRs: si no cambian las dependencias, npm ci no se repite
+      # Usa la caché que deja el release de main (si no cambian las dependencias, npm ci no se
+      # repite), pero no la escribe: subir la capa de node_modules a la caché de Actions llegó a
+      # tardar 11 minutos, y compilar sin ella son unos segundos
       - name: Construir la imagen
         uses: docker/build-push-action@v7
         with:
@@ -32,7 +36,6 @@ jobs:
           load: true
           tags: parking-vigo:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
 
       - name: Arrancar como en el clúster
         run: |
