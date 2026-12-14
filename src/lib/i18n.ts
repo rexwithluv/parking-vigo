@@ -98,12 +98,13 @@ const es = {
 	pinLive: (name: string, free: number, level: string) =>
 		`${name}: ${free} plazas libres, ${level.toLocaleLowerCase('es-ES')}`,
 	pinNoData: (name: string) => `${name}: sin datos en tiempo real`,
+	// Empieza por el número que se ve en el marcador, para quien lo use por voz (WCAG 2.5.3)
 	groupLabel: (names: string[], free: number | undefined) =>
-		`${names.length} parkings juntos: ${listFormat('es-ES', names)}. ${
-			free === undefined ? 'Sin datos en tiempo real' : `${free} plazas libres entre todos`
-		}. Toca para acercar el mapa.`,
-	popupFree: (free: number, total: number, level: string) =>
-		`${free} libres de ${total} · ${level}`,
+		`${free === undefined ? 'Sin datos en tiempo real' : `${free} plazas libres`} en ${
+			names.length
+		} parkings juntos: ${listFormat('es-ES', names)}. Toca para acercar el mapa.`,
+	myLocation: 'Mi ubicación',
+	trackingOn: 'Mostrando tu ubicación. Se actualiza mientras tengas el mapa abierto.',
 	mapAttribution: 'colaboradores de OpenStreetMap',
 	zoomIn: 'Acercar',
 	zoomOut: 'Alejar',
@@ -124,7 +125,7 @@ const es = {
 		'esta web no usa cookies, no tiene registro ni analítica y no guarda registros de visitas. Por eso no hay aviso de cookies. Lo único que guarda, y solo en tu propio navegador, es la lista de parkings que marcas como favoritos y el tema claro u oscuro si lo eliges a mano: no sale de tu dispositivo y se borra al quitarlos, al volver al tema automático o al borrar los datos del sitio. Las visitas pasan por Cloudflare, que protege el servidor y por eso recibe tu dirección IP.',
 	locationTitle: 'Ubicación:',
 	location:
-		'solo se pide si pulsas «Ordenar por cercanía». Se usa en tu navegador para calcular a qué distancia está cada parking: no se envía a ningún sitio ni se guarda, y al recargar la página se olvida. Para averiguarla, tu navegador o tu móvil pueden usar su propio servicio de ubicación.',
+		'solo se pide si pulsas «Ordenar por cercanía» o, en el mapa, «Mi ubicación». Se usa en tu navegador para calcular a qué distancia está cada parking y para marcarte en el mapa, donde se sigue actualizando mientras lo tengas abierto y en pantalla: deja de pedirse al salir del mapa, al cerrar o dejar la app en segundo plano o al volver a pulsar el botón. No se envía a ningún sitio ni se guarda, y al recargar la página se olvida. Para averiguarla, tu navegador o tu móvil pueden usar su propio servicio de ubicación.',
 	requestsTitle: 'Qué pide tu navegador a otros sitios:',
 	requests:
 		'los datos de los parkings los descarga directamente de datos.vigo.org, del Concello. Si abres el mapa, descarga sus imágenes de los servidores de OpenStreetMap. Si tocas «Cómo llegar», se abre Google Maps. En cada caso ese servicio recibe tu dirección IP, como con cualquier web, y aplica su propia política de privacidad. Las tipografías están en este mismo servidor.',
@@ -223,10 +224,11 @@ const gl: Messages = {
 		`${name}: ${free} prazas libres, ${level.toLocaleLowerCase('gl-ES')}`,
 	pinNoData: (name) => `${name}: sen datos en tempo real`,
 	groupLabel: (names, free) =>
-		`${names.length} aparcadoiros xuntos: ${listFormat('gl-ES', names)}. ${
-			free === undefined ? 'Sen datos en tempo real' : `${free} prazas libres entre todos`
-		}. Toca para achegar o mapa.`,
-	popupFree: (free, total, level) => `${free} libres de ${total} · ${level}`,
+		`${free === undefined ? 'Sen datos en tempo real' : `${free} prazas libres`} en ${
+			names.length
+		} aparcadoiros xuntos: ${listFormat('gl-ES', names)}. Toca para achegar o mapa.`,
+	myLocation: 'A miña localización',
+	trackingOn: 'Amosando a túa localización. Actualízase mentres teñas o mapa aberto.',
 	mapAttribution: 'colaboradores de OpenStreetMap',
 	zoomIn: 'Achegar',
 	zoomOut: 'Afastar',
@@ -247,7 +249,7 @@ const gl: Messages = {
 		'esta web non usa cookies, non ten rexistro nin analítica e non garda rexistros de visitas. Por iso non hai aviso de cookies. O único que garda, e só no teu propio navegador, é a lista de aparcadoiros que marcas como favoritos e o tema claro ou escuro se o escolles a man: non sae do teu dispositivo e bórrase ao quitalos, ao volver ao tema automático ou ao borrar os datos do sitio. As visitas pasan por Cloudflare, que protexe o servidor e por iso recibe o teu enderezo IP.',
 	locationTitle: 'Localización:',
 	location:
-		'só se pide se premes «Ordenar por proximidade». Úsase no teu navegador para calcular a que distancia está cada aparcadoiro: non se envía a ningún sitio nin se garda, e ao recargar a páxina esquécese. Para sabela, o teu navegador ou o teu móbil poden usar o seu propio servizo de localización.',
+		'só se pide se premes «Ordenar por proximidade» ou, no mapa, «A miña localización». Úsase no teu navegador para calcular a que distancia está cada aparcadoiro e para marcarte no mapa, onde se segue actualizando mentres o teñas aberto e en pantalla: deixa de pedirse ao saír do mapa, ao pechar ou deixar a app en segundo plano ou ao volver premer o botón. Non se envía a ningún sitio nin se garda, e ao recargar a páxina esquécese. Para sabela, o teu navegador ou o teu móbil poden usar o seu propio servizo de localización.',
 	requestsTitle: 'Que lle pide o teu navegador a outros sitios:',
 	requests:
 		'os datos dos aparcadoiros descárgaos directamente de datos.vigo.org, do Concello. Se abres o mapa, descarga as súas imaxes dos servidores de OpenStreetMap. Se tocas «Como chegar», ábrese Google Maps. En cada caso ese servizo recibe o teu enderezo IP, como con calquera web, e aplica a súa propia política de privacidade. As tipografías están neste mesmo servidor.',

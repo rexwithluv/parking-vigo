@@ -2,7 +2,15 @@
 	import { onMount } from 'svelte';
 	import type { Map as LeafletMap, LayerGroup } from 'leaflet';
 	import { useI18n, type Messages } from '#lib/i18n.ts';
-	import { directionsUrl, levelOf, type Parking } from '#lib/parkings.ts';
+	import { LOCALE } from '#lib/i18n.ts';
+	import {
+		directionsUrl,
+		distanceMeters,
+		formatDistance,
+		levelOf,
+		type Parking,
+		type Position
+	} from '#lib/parkings.ts';
 
 	let { parkings }: { parkings: Parking[] } = $props();
 
@@ -18,6 +26,114 @@
 	let markers: LayerGroup | undefined;
 	let fitted = false;
 
+	// Ubicación en el mapa: solo si se pulsa «Mi ubicación», en memoria y mientras el mapa esté
+	// abierto y la página en pantalla. Se sigue con watchPosition, que avisa cada vez que cambia.
+	let tracking = $state(false);
+	let locationStatus: 'locating' | 'on' | 'denied' | 'error' | null = $state(null);
+	let watchId: number | undefined;
+	let me:
+		| { position: Position; dot: import('leaflet').Marker; accuracy: import('leaflet').Circle }
+		| undefined;
+	let centered = false;
+
+	let locationMessage = $derived(
+		locationStatus === 'locating'
+			? m.locating
+			: locationStatus === 'on'
+				? m.trackingOn
+				: locationStatus === 'denied'
+					? m.locationDenied
+					: locationStatus === 'error'
+						? m.locationError
+						: ''
+	);
+
+	function startWatch(): void {
+		if (watchId !== undefined) return;
+		watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, {
+			enableHighAccuracy: true,
+			maximumAge: 5_000,
+			timeout: 30_000
+		});
+	}
+
+	function stopWatch(): void {
+		if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
+		watchId = undefined;
+	}
+
+	function forgetPosition(): void {
+		me?.dot.remove();
+		me?.accuracy.remove();
+		me = undefined;
+		centered = false;
+	}
+
+	function toggleLocation(): void {
+		if (tracking) {
+			tracking = false;
+			stopWatch();
+			forgetPosition();
+			locationStatus = null;
+			return;
+		}
+		tracking = true;
+		locationStatus = 'locating';
+		startWatch();
+	}
+
+	function onPosition({ coords }: GeolocationPosition): void {
+		if (!map || !L || !tracking) return;
+		const position = { lat: coords.latitude, lon: coords.longitude };
+		const latlng: [number, number] = [position.lat, position.lon];
+		// La precisión real, con un tope para que un dato malo no tape medio mapa
+		const radius = Math.min(coords.accuracy, 500);
+		if (me) {
+			me.position = position;
+			me.dot.setLatLng(latlng);
+			me.accuracy.setLatLng(latlng).setRadius(radius);
+		} else {
+			const accuracy = L.circle(latlng, {
+				radius,
+				className: 'map-me-accuracy',
+				interactive: false
+			}).addTo(map);
+			const dot = L.marker(latlng, {
+				icon: L.divIcon({ className: 'map-me', iconSize: [20, 20] }),
+				interactive: false,
+				keyboard: false,
+				// Por debajo de los parkings, para no tapar su número
+				zIndexOffset: -3000
+			}).addTo(map);
+			dot.getElement()?.setAttribute('aria-hidden', 'true');
+			me = { position, dot, accuracy };
+		}
+		// Solo se centra la primera vez: luego se puede mover el mapa sin que vuelva solo
+		if (!centered) {
+			map.setView(latlng, Math.max(map.getZoom(), 15));
+			centered = true;
+		}
+		locationStatus = 'on';
+	}
+
+	function onPositionError(error: GeolocationPositionError): void {
+		if (error.code === error.PERMISSION_DENIED) {
+			tracking = false;
+			stopWatch();
+			forgetPosition();
+			locationStatus = 'denied';
+		} else if (!me) {
+			// Si ya hay una posición, se deja la última y se sigue intentando
+			locationStatus = 'error';
+		}
+	}
+
+	// Con la app en segundo plano no se pide la ubicación; al volver, se retoma
+	function onVisibility(): void {
+		if (document.hidden) stopWatch();
+		else if (tracking) startWatch();
+	}
+
 	// Los textos vienen de los datos del Concello: se montan con textContent, nunca como HTML
 	function popupContent(p: Parking, m: Messages): HTMLElement {
 		const root = document.createElement('div');
@@ -28,19 +144,51 @@
 		name.textContent = p.name;
 		root.append(name);
 
-		const level = levelOf(p.live);
-		const status = document.createElement('p');
-		status.className = `map-popup-status level-${level}`;
-		status.textContent = p.live
-			? m.popupFree(p.live.free, p.live.total, m.level[level])
-			: m.withoutDataHeading;
-		root.append(status);
-
 		if (p.address) {
 			const address = document.createElement('p');
 			address.className = 'map-popup-address';
 			address.textContent = p.address;
 			root.append(address);
+		}
+		if (me) {
+			const distance = document.createElement('p');
+			distance.className = 'map-popup-distance';
+			distance.textContent = m.distance(
+				formatDistance(distanceMeters(me.position, p), LOCALE[i18n.lang])
+			);
+			root.append(distance);
+		}
+
+		// Lo mismo que en la tarjeta: plazas libres, barra de ocupación y nivel con el porcentaje
+		const level = levelOf(p.live);
+		const status = document.createElement('p');
+		status.className = `map-popup-status level-${level}`;
+		if (p.live) {
+			const free = document.createElement('p');
+			free.className = 'map-popup-free';
+			const number = document.createElement('strong');
+			number.className = `level-${level}`;
+			number.textContent = String(p.live.free);
+			free.append(number, ` ${m.freeOf(p.live.total)}`);
+
+			const meter = document.createElement('div');
+			meter.className = 'map-popup-meter';
+			meter.setAttribute('role', 'meter');
+			meter.setAttribute('aria-label', m.occupancyOf(p.name));
+			meter.setAttribute('aria-valuemin', '0');
+			meter.setAttribute('aria-valuemax', '100');
+			meter.setAttribute('aria-valuenow', String(p.live.occupancy));
+			meter.setAttribute('aria-valuetext', m.occupied(p.live.occupancy));
+			const bar = document.createElement('div');
+			bar.className = `level-${level}`;
+			bar.style.width = `${p.live.occupancy}%`;
+			meter.append(bar);
+
+			status.textContent = `${m.level[level]} · ${m.occupied(p.live.occupancy)}`;
+			root.append(free, meter, status);
+		} else {
+			status.textContent = m.withoutDataHeading;
+			root.append(status);
 		}
 
 		const link = document.createElement('a');
@@ -125,7 +273,12 @@
 				// Los que tienen datos, por encima de los grises
 				zIndexOffset: p.live ? 1000 : 0
 			})
-			.bindPopup(() => popupContent(p, m), { closeButton: true })
+			.bindPopup(() => popupContent(p, m), {
+				closeButton: true,
+				// Que no quede debajo de los botones de zoom ni de «Mi ubicación»
+				autoPanPaddingTopLeft: [60, 64],
+				autoPanPaddingBottomRight: [16, 16]
+			})
 			.on('add', (event) => labelMarker(event.target, title, p));
 	}
 
@@ -138,10 +291,9 @@
 		const label = document.createElement('span');
 		label.className = 'map-pin map-group';
 		label.textContent = live.length > 0 ? String(free) : '–';
-		const count = document.createElement('span');
-		count.className = 'map-group-count';
-		count.textContent = String(members.length);
-		label.append(count);
+		// Cuántos son va en la burbuja, dibujada con CSS: así el texto del botón es solo el número
+		// de plazas, que es con lo que empieza su nombre (para quien lo use por voz)
+		label.dataset.count = String(members.length);
 
 		const title = m.groupLabel(
 			members.map((p) => p.name),
@@ -252,8 +404,12 @@
 			L = leaflet;
 		})();
 
+		document.addEventListener('visibilitychange', onVisibility);
+
 		return () => {
 			cancelled = true;
+			stopWatch();
+			document.removeEventListener('visibilitychange', onVisibility);
 			map?.remove();
 			map = undefined;
 		};
@@ -265,9 +421,44 @@
 	});
 </script>
 
-<div
-	bind:this={container}
-	class="parking-map h-[65vh] min-h-80 w-full overflow-hidden rounded-[18px] border border-line bg-track"
-	role="region"
-	aria-label={m.mapLabel}
-></div>
+<div class="relative">
+	<div
+		bind:this={container}
+		class="parking-map h-[65vh] min-h-80 w-full overflow-hidden rounded-[18px] border border-line bg-track"
+		role="region"
+		aria-label={m.mapLabel}
+	></div>
+	<!-- Encima del mapa, arriba a la derecha (los controles de Leaflet van a la izquierda) -->
+	<button
+		type="button"
+		aria-pressed={tracking}
+		onclick={toggleLocation}
+		class="absolute top-2.5 right-2.5 z-[1000] inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold shadow-md {tracking
+			? 'border-ink bg-ink text-bg'
+			: 'border-line bg-card text-ink'}"
+	>
+		<svg
+			viewBox="0 0 24 24"
+			class="h-4 w-4"
+			aria-hidden="true"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2.2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<circle cx="12" cy="12" r="4" />
+			<path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+		</svg>
+		{m.myLocation}
+	</button>
+</div>
+<!-- Siempre en la página (vacío, oculto), para que los lectores de pantalla anuncien los cambios -->
+<p
+	role="status"
+	class={locationMessage
+		? `text-sm ${locationStatus === 'denied' || locationStatus === 'error' ? 'text-full' : 'text-muted'}`
+		: 'sr-only'}
+>
+	{locationMessage}
+</p>

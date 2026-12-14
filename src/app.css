@@ -153,7 +153,8 @@
 	color: var(--card);
 	cursor: pointer;
 }
-.map-group-count {
+.map-pin.map-group::after {
+	content: attr(data-count);
 	position: absolute;
 	top: -0.5rem;
 	right: -0.5rem;
@@ -186,7 +187,7 @@
 	margin: 12px 16px;
 	font-family: var(--font-sans);
 }
-.map-popup p {
+.parking-map .map-popup p {
 	margin: 0 0 4px;
 }
 .map-popup-name {
@@ -212,6 +213,71 @@
 .map-popup-address {
 	color: var(--muted);
 	font-size: 13px;
+}
+.map-popup-distance {
+	font-size: 13px;
+	font-weight: 600;
+}
+.map-popup .map-popup-free {
+	margin-top: 6px;
+	color: var(--muted);
+	font-size: 13px;
+}
+.map-popup-free strong {
+	font-family: var(--font-display);
+	font-size: 22px;
+}
+.map-popup-free strong.level-free {
+	color: var(--free);
+}
+.map-popup-free strong.level-busy {
+	color: var(--busy);
+}
+.map-popup-free strong.level-almost-full {
+	color: var(--almost);
+}
+.map-popup-free strong.level-full {
+	color: var(--full);
+}
+.map-popup-meter {
+	height: 8px;
+	margin: 4px 0 6px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--track);
+}
+.map-popup-meter > div {
+	height: 100%;
+	border-radius: 999px;
+}
+.map-popup-meter > .level-free {
+	background: var(--free-bar);
+}
+.map-popup-meter > .level-busy {
+	background: var(--busy-bar);
+}
+.map-popup-meter > .level-almost-full {
+	background: var(--almost-bar);
+}
+.map-popup-meter > .level-full {
+	background: var(--full-bar);
+}
+
+/* Tu ubicación: el punto azul de siempre, con el círculo de precisión */
+.map-me {
+	border: 3px solid #ffffff;
+	border-radius: 999px;
+	background: #1a73e8;
+	box-shadow:
+		0 0 0 1px rgb(0 0 0 / 0.25),
+		0 1px 4px rgb(0 0 0 / 0.4);
+}
+.parking-map .map-me-accuracy {
+	fill: #1a73e8;
+	fill-opacity: 0.12;
+	stroke: #1a73e8;
+	stroke-opacity: 0.4;
+	stroke-width: 1;
 }
 .parking-map .map-popup a {
 	display: inline-block;

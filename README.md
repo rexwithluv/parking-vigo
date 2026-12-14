@@ -16,7 +16,7 @@ Está publicada en **[rexwithluv.dev/parking-vigo](https://rexwithluv.dev/parkin
 - Botón **Cómo llegar** en cada parking, que abre la ruta en Google Maps.
 - **Ordenar por cercanía** si lo pides con el botón: la ubicación se usa solo en el navegador para calcular la distancia a cada parking, no se envía ni se guarda.
 - **Favoritos** con una estrella: salen siempre arriba y se guardan solo en el navegador.
-- Vista de **mapa (beta)** con las plazas libres de cada parking, como complemento a la lista. Los que se tapan se agrupan con la suma de plazas libres. Usa teselas de OpenStreetMap y solo se cargan si abres el mapa.
+- Vista de **mapa (beta)** con las plazas libres de cada parking, como complemento a la lista. Los que se tapan se agrupan con la suma de plazas libres. Al tocar un parking se ven sus plazas, la barra de ocupación y el porcentaje, y con «Mi ubicación» te marca en el mapa y te sigue mientras lo tengas abierto (solo si lo pides, sin guardarlo ni enviarlo). Usa teselas de OpenStreetMap y solo se cargan si abres el mapa.
 - Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.
 - Se actualiza cada minuto (y deja de pedir datos con la pestaña en segundo plano).
 - En castellano y en gallego (`/parking-vigo/gl/`), con un enlace arriba para cambiar de idioma. Los textos están en `src/lib/i18n.ts`.
