@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.4.1](https://github.com/rexwithluv/parking-vigo/compare/v1.4.0...v1.4.1) (2026-12-14)
+
+### Arreglos
+
+* icono de la app con la señal de parking y la ola ([52822d8](https://github.com/rexwithluv/parking-vigo/commit/52822d8007bc01ebf0c268515167170704a1af32))
+
 ## [1.4.0](https://github.com/rexwithluv/parking-vigo/compare/v1.3.0...v1.4.0) (2026-12-14)
 
 ### Novedades
