@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.4.3](https://github.com/rexwithluv/parking-vigo/compare/v1.4.2...v1.4.3) (2026-12-14)
+
+### Arreglos
+
+* revisión de textos y direcciones ([55b038b](https://github.com/rexwithluv/parking-vigo/commit/55b038bc4a109b7ddfbee6de68875cc3533d2fe3))
+
 ## [1.4.2](https://github.com/rexwithluv/parking-vigo/compare/v1.4.1...v1.4.2) (2026-12-14)
 
 ### Arreglos
