@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.6.0](https://github.com/rexwithluv/parking-vigo/compare/v1.5.0...v1.6.0) (2026-12-14)
+
+### Novedades
+
+* el mapa agrupa los parkings que se tapan ([d58ae68](https://github.com/rexwithluv/parking-vigo/commit/d58ae6822aba4a121e1b10d1f5ca5b4540041012)), closes [#15](https://github.com/rexwithluv/parking-vigo/issues/15)
+
 ## [1.5.0](https://github.com/rexwithluv/parking-vigo/compare/v1.4.3...v1.5.0) (2026-12-14)
 
 ### Novedades
