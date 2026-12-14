@@ -81,8 +81,6 @@ export async function expectAccessible(page: Page, include?: string) {
 		'wcag22aa'
 	]);
 	if (include) builder = builder.include(include);
-	// Las teselas y controles de Leaflet son de terceros y se revisan aparte
-	builder = builder.exclude('.leaflet-control-attribution');
 	const { violations } = await builder.analyze();
 	expect(
 		violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
