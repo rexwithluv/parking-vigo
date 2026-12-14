@@ -44,7 +44,13 @@ const PAIRS: [string, string, number][] = [
 	['free-bar', 'track', 3],
 	['busy-bar', 'track', 3],
 	['almost-bar', 'track', 3],
-	['full-bar', 'track', 3]
+	['full-bar', 'track', 3],
+	// Marcadores del mapa: el número va sobre el color del estado
+	['pin-ink', 'free', 4.5],
+	['pin-ink', 'busy', 4.5],
+	['pin-ink', 'almost', 4.5],
+	['pin-ink', 'full', 4.5],
+	['pin-ink', 'muted', 4.5]
 ];
 
 describe.each([

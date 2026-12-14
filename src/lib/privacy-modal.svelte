@@ -23,26 +23,40 @@
 	class="m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-[18px] border border-line bg-card p-0 text-ink backdrop:bg-black/50"
 >
 	<div class="p-6">
-		<h2 id="privacy-title" class="mb-4 font-display text-2xl font-bold">Privacidad y Datos</h2>
+		<h2 id="privacy-title" class="mb-4 font-display text-2xl font-bold">Privacidad y datos</h2>
 
 		<div class="space-y-4 text-sm leading-relaxed text-muted">
 			<p>
-				<strong class="text-ink">Cero rastreo:</strong>
-				Esta aplicación no utiliza cookies, no requiere registro y no almacena ningún dato personal de
-				sus usuarios.
+				<strong class="text-ink">Sin cookies ni rastreo:</strong>
+				esta web no usa cookies, no guarda nada en tu navegador, no tiene registro ni analítica y no guarda
+				registros de visitas. Por eso no hay aviso de cookies.
+			</p>
+
+			<p>
+				<strong class="text-ink">Qué pide tu navegador a otros sitios:</strong>
+				los datos de los parkings los descarga directamente de datos.vigo.org, del Concello. Si abres
+				el mapa, descarga sus imágenes de los servidores de OpenStreetMap. Si tocas "Cómo llegar", se
+				abre Google Maps. En cada caso ese servicio recibe tu dirección IP, como con cualquier web, y
+				aplica su propia política de privacidad. Las tipografías están en este mismo servidor.
 			</p>
 
 			<p>
 				<strong class="text-ink">Origen de los datos:</strong>
-				La información mostrada proviene de las APIs públicas de
-				<strong>Datos Abertos del Concello de Vigo</strong>. Esta app solo actúa como un visor
-				amigable para facilitar la consulta.
+				Fuente de los datos:
+				<a
+					href="https://datos.vigo.org"
+					class="font-semibold"
+					target="_blank"
+					rel="noopener noreferrer">Concello de Vigo</a
+				>, con licencia Open Data Commons Attribution. Se muestran adaptados: se juntan la ocupación
+				y la ficha de cada parking, se da formato a las direcciones y se ocultan las lecturas que
+				llevan más de dos horas sin actualizarse. La hora de la última actualización aparece arriba.
+				Esta web no es del Concello ni está respaldada por él.
 			</p>
 
 			<p>
-				<strong class="text-ink">Infraestructura:</strong>
-				El proveedor de hosting puede registrar la dirección IP de forma técnica para prevenir ataques
-				o errores, pero nosotros no tenemos acceso ni interés en procesar esa información para identificarte.
+				<strong class="text-ink">Sin garantías:</strong>
+				los datos pueden llegar con retraso o tener errores. Úsalos como orientación.
 			</p>
 
 			<p class="pt-2 italic">

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Footer from '@/footer.svelte';
 	import ParkingCard from '@/parking-card.svelte';
+	import ParkingMap from '@/parking-map.svelte';
 	import {
 		fetchJsonArray,
 		INFO_URL,
@@ -24,6 +25,16 @@
 	let now = $state(new Date());
 
 	let showWithoutData = $state(false);
+
+	// Vista de lista o de mapa. Se guarda en la dirección (#mapa) para poder compartirla y para que
+	// se mantenga al recargar, sin guardar nada en el navegador.
+	type View = 'list' | 'map';
+	let view: View = $state('list');
+
+	function setView(next: View): void {
+		view = next;
+		history.replaceState(history.state, '', next === 'map' ? '#mapa' : location.pathname);
+	}
 
 	let parkings = $derived(mergeParkings(live, info));
 	let withData = $derived(sortByName(parkings).filter((p) => p.live));
@@ -82,6 +93,8 @@
 				start();
 			}
 		};
+
+		if (location.hash === '#mapa') view = 'map';
 
 		Promise.all([loadLive(), loadInfo()]).finally(() => (isLoading = false));
 		start();
@@ -152,10 +165,40 @@
 			</p>
 		{/if}
 
-		<label class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 self-start text-sm">
-			<input type="checkbox" bind:checked={showWithoutData} class="h-5 w-5 accent-free-bar" />
-			Ver también los parkings sin datos en tiempo real
-		</label>
+		<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+			<div
+				class="inline-flex rounded-full border border-line bg-card p-1 text-sm font-semibold"
+				role="group"
+				aria-label="Vista"
+			>
+				{#each [['list', 'Lista'], ['map', 'Mapa']] as const as [value, label] (value)}
+					<button
+						type="button"
+						aria-pressed={view === value}
+						onclick={() => setView(value)}
+						class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-5 {view ===
+						value
+							? 'bg-ink text-bg'
+							: 'text-ink'}"
+					>
+						{label}
+						{#if value === 'map'}
+							<span
+								class="rounded-full border px-1.5 text-[11px] leading-4 font-semibold tracking-wide uppercase {view ===
+								'map'
+									? 'border-bg/60'
+									: 'border-line text-muted'}">beta</span
+							>
+						{/if}
+					</button>
+				{/each}
+			</div>
+
+			<label class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
+				<input type="checkbox" bind:checked={showWithoutData} class="h-5 w-5 accent-free-bar" />
+				Ver también los parkings sin datos en tiempo real
+			</label>
+		</div>
 
 		{#if isLoading}
 			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
@@ -163,6 +206,13 @@
 					<li class="h-36 animate-pulse rounded-[18px] bg-track"></li>
 				{/each}
 			</ul>
+		{:else if view === 'map'}
+			<h2 class="sr-only">Mapa de parkings</h2>
+			<ParkingMap parkings={showWithoutData ? parkings : withData} />
+			<p class="text-[13px] text-muted">
+				El mapa está en pruebas. Toca un parking para ver sus plazas y cómo llegar; los números son
+				las plazas libres. La misma información está en la vista de lista.
+			</p>
 		{:else}
 			<h2 class="sr-only">Parkings con datos en tiempo real</h2>
 			{#if withData.length > 0}
