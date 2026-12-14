@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.5.0](https://github.com/rexwithluv/parking-vigo/compare/v1.4.3...v1.5.0) (2026-12-14)
+
+### Novedades
+
+* versión en gallego ([5ead6c6](https://github.com/rexwithluv/parking-vigo/commit/5ead6c60713b9351a2b2a5c7163349f0b6fc6ebd)), closes [#13](https://github.com/rexwithluv/parking-vigo/issues/13)
+
 ## [1.4.3](https://github.com/rexwithluv/parking-vigo/compare/v1.4.2...v1.4.3) (2026-12-14)
 
 ### Arreglos
