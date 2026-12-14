@@ -1,5 +1,17 @@
 # Novedades
 
+## [1.3.0](https://github.com/rexwithluv/parking-vigo/compare/v1.2.0...v1.3.0) (2026-12-14)
+
+### Novedades
+
+* fijar parkings para que salgan siempre arriba ([8577427](https://github.com/rexwithluv/parking-vigo/commit/8577427957aa143a3da27aed324c957ab48d1961))
+* se puede instalar como app en el móvil ([9401d8b](https://github.com/rexwithluv/parking-vigo/commit/9401d8be72bee7a1e65da649ce4be814089c682b))
+
+### Arreglos
+
+* dejar claro que Cómo llegar y Dirección y contacto se pueden tocar ([f569eb4](https://github.com/rexwithluv/parking-vigo/commit/f569eb4dbec2f633523902c89f6783be1b3251ff))
+* la ventana de privacidad no se podía cerrar ni bajar en el móvil ([efa980d](https://github.com/rexwithluv/parking-vigo/commit/efa980d05f2978fa3b4d5b43f400c22b38975310))
+
 ## [1.2.0](https://github.com/rexwithluv/parking-vigo/compare/v1.1.1...v1.2.0) (2026-12-14)
 
 ### Novedades
