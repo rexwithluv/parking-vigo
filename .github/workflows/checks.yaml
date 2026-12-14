@@ -1,0 +1,36 @@
+name: Comprobaciones
+
+# Lo que comparten el CI de las PRs y el release: formato, lint, tipos, tests unitarios y los
+# manifiestos de Kubernetes. Es rápido y no necesita compilar la web.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, tipos y tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run check
+
+      - name: Tests unitarios
+        run: npm test
+
+      # Lo mismo que aplicará `kubectl apply -k .`
+      - name: Manifiestos (kustomize)
+        run: kubectl kustomize . | grep -E "^kind:" | sort | uniq -c
