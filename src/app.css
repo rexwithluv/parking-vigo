@@ -31,28 +31,27 @@
 	--pin-ink: #ffffff; /* número dentro de los marcadores del mapa */
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #151617; /* grafito */
-		--ink: #ecedee;
-		--muted: #a9aeb3;
-		--card: #1f2123;
-		--line: #33373a;
-		--track: #2c2f32;
-		--link: #f0a07e;
-		--link-hover: #f6c2aa;
-		--accent: #7cc6bc;
+/* Oscuro si lo pide el sistema o se elige a mano: data-theme lo pone src/app.html */
+:root[data-theme='dark'] {
+	--bg: #151617; /* grafito */
+	--ink: #ecedee;
+	--muted: #a9aeb3;
+	--card: #1f2123;
+	--line: #33373a;
+	--track: #2c2f32;
+	--link: #f0a07e;
+	--link-hover: #f6c2aa;
+	--accent: #7cc6bc;
 
-		--free: #7cc6bc;
-		--free-bar: #5fb3a8;
-		--busy: #e3be62;
-		--busy-bar: #e3be62;
-		--almost: #f0a07e;
-		--almost-bar: #f0a07e;
-		--full: #ff8f7a;
-		--full-bar: #ff8f7a;
-		--pin-ink: #151617;
-	}
+	--free: #7cc6bc;
+	--free-bar: #5fb3a8;
+	--busy: #e3be62;
+	--busy-bar: #e3be62;
+	--almost: #f0a07e;
+	--almost-bar: #f0a07e;
+	--full: #ff8f7a;
+	--full-bar: #ff8f7a;
+	--pin-ink: #151617;
 }
 
 @theme inline {
@@ -81,7 +80,10 @@
 
 @layer base {
 	:root {
-		color-scheme: light dark;
+		color-scheme: light;
+	}
+	:root[data-theme='dark'] {
+		color-scheme: dark;
 	}
 
 	body {
@@ -230,7 +232,7 @@
 }
 
 /* De noche, el mapa en grises oscuros en vez del blanco de OpenStreetMap */
-@media (prefers-color-scheme: dark) {
+:root[data-theme='dark'] {
 	.parking-map .leaflet-tile-pane {
 		filter: invert(1) hue-rotate(180deg) grayscale(0.6) brightness(0.85) contrast(0.9);
 	}

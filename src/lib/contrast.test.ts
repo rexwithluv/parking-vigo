@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 // Lee los colores de src/app.css (tema claro y oscuro) y comprueba que cumplen WCAG 2.2 AA
 const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
-const [lightCss, darkCss] = css.split('@media (prefers-color-scheme: dark)');
+const darkStart = css.indexOf(":root[data-theme='dark']");
+const [lightCss, darkCss] = [css.slice(0, darkStart), css.slice(darkStart)];
 
 function tokens(block: string): Record<string, string> {
 	const vars: Record<string, string> = {};
