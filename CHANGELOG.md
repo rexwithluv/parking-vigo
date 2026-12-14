@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.4.2](https://github.com/rexwithluv/parking-vigo/compare/v1.4.1...v1.4.2) (2026-12-14)
+
+### Arreglos
+
+* accesibilidad de los enlaces y de los marcadores del mapa ([6a5b098](https://github.com/rexwithluv/parking-vigo/commit/6a5b09806ddc931b7a6032f72804c440272f402c))
+
 ## [1.4.1](https://github.com/rexwithluv/parking-vigo/compare/v1.4.0...v1.4.1) (2026-12-14)
 
 ### Arreglos
