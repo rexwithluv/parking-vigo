@@ -8,6 +8,7 @@ import {
 	normalizeWeb,
 	parseApiDate,
 	sortByName,
+	directionsUrl,
 	sortByDistance,
 	distanceMeters,
 	formatDistance,
@@ -235,5 +236,21 @@ describe('cercanía', () => {
 		expect(formatDistance(1234, 'gl-ES')).toBe('1,2 km');
 		expect(formatDistance(2000, 'es-ES')).toBe('2 km');
 		expect(formatDistance(14_321, 'es-ES')).toBe('14 km');
+	});
+});
+
+describe('directionsUrl', () => {
+	const areal = { lat: 42.23953, lon: -8.7186 };
+
+	it('por defecto, ruta en Google Maps', () => {
+		expect(directionsUrl(areal)).toBe(
+			'https://www.google.com/maps/dir/?api=1&destination=42.23953,-8.7186'
+		);
+	});
+
+	it('o en Apple Maps, en coche', () => {
+		expect(directionsUrl(areal, 'apple')).toBe(
+			'https://maps.apple.com/?daddr=42.23953,-8.7186&dirflg=d'
+		);
 	});
 });

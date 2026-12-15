@@ -383,6 +383,44 @@ test.describe('gallego', () => {
 	});
 });
 
+test.describe('rutas', () => {
+	test('se abren en Google Maps o en Apple Maps, según se elija', async ({ page }) => {
+		await openApp(page);
+		const directions = card(page, 'Parking Areal').getByRole('link', { name: /Cómo llegar/ });
+		const button = (name: string) => page.getByRole('button', { name, exact: true });
+		const stored = () => page.evaluate(() => localStorage.getItem('parking-vigo:mapas'));
+
+		await expect(button('Google Maps')).toHaveAttribute('aria-pressed', 'true');
+		await expect(directions).toHaveAccessibleName(
+			'Cómo llegar a Parking Areal (se abre en Google Maps)'
+		);
+
+		await button('Apple Maps').click();
+		await expect(directions).toHaveAttribute(
+			'href',
+			/^https:\/\/maps\.apple\.com\/\?daddr=42\.\d+,-8\.\d+&dirflg=d$/
+		);
+		await expect(directions).toHaveAccessibleName(
+			'Cómo llegar a Parking Areal (se abre en Apple Maps)'
+		);
+		expect(await stored()).toBe('apple');
+
+		// Se recuerda, y vale también en el mapa
+		await page.reload();
+		await expect(button('Apple Maps')).toHaveAttribute('aria-pressed', 'true');
+		await page.getByRole('button', { name: /^Mapa/ }).click();
+		await openPin(page, 'Parking Areal');
+		await expect(page.locator('.leaflet-popup').getByRole('link')).toHaveAttribute(
+			'href',
+			/^https:\/\/maps\.apple\.com\//
+		);
+
+		// Volver a Google Maps no deja nada guardado
+		await button('Google Maps').click();
+		expect(await stored()).toBeNull();
+	});
+});
+
 test.describe('tema', () => {
 	test.use({ colorScheme: 'dark' });
 

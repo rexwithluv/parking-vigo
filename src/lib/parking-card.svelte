@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { useI18n } from '#lib/i18n.ts';
 	import { directionsUrl, levelOf, type Level, type Parking } from '#lib/parkings.ts';
+	import { mapsApp, MAPS_APP_NAME } from '#lib/maps-app.svelte.ts';
 	import { favorites } from '#lib/favorites.svelte.ts';
 
 	let { parking, now, distance }: { parking: Parking; now: Date; distance?: string } = $props();
@@ -79,12 +80,14 @@
 			<span class="text-muted">{m.withoutDataHeading}</span>
 		{/if}
 		<a
-			href={directionsUrl(parking)}
+			href={directionsUrl(parking, mapsApp.app)}
 			target="_blank"
 			rel="noopener noreferrer"
 			class="inline-flex min-h-11 shrink-0 items-center font-semibold underline decoration-1 underline-offset-4"
 		>
-			{m.directions}<span class="sr-only">{m.directionsTo(parking.name)}</span>
+			{m.directions}<span class="sr-only">
+				{m.directionsTo(parking.name, MAPS_APP_NAME[mapsApp.app])}
+			</span>
 		</a>
 	</div>
 
