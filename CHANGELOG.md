@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.10.0](https://github.com/rexwithluv/parking-vigo/compare/v1.9.0...v1.10.0) (2026-12-15)
+
+### Novedades
+
+* elegir Google Maps o Apple Maps para «Cómo llegar» ([190c105](https://github.com/rexwithluv/parking-vigo/commit/190c105e19a78cd7d8a2261c5ea5af807b7c1c2c))
+
 ## [1.9.0](https://github.com/rexwithluv/parking-vigo/compare/v1.8.0...v1.9.0) (2026-12-14)
 
 ### Novedades
