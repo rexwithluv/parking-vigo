@@ -293,8 +293,14 @@ export function formatDistance(meters: number, locale: string): string {
 	return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(km)} km`;
 }
 
-export function directionsUrl(p: Pick<Parking, 'lat' | 'lon'>): string {
-	return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+/** Ruta en coche hasta el parking, en Google Maps o en Apple Maps (en iPhone abre la app Mapas). */
+export function directionsUrl(
+	p: Pick<Parking, 'lat' | 'lon'>,
+	app: 'google' | 'apple' = 'google'
+): string {
+	return app === 'apple'
+		? `https://maps.apple.com/?daddr=${p.lat},${p.lon}&dirflg=d`
+		: `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
 }
 
 export async function fetchJsonArray<T>(url: string, signal?: AbortSignal): Promise<T[]> {

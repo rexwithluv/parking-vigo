@@ -3,6 +3,7 @@
 	import type { Map as LeafletMap, LayerGroup } from 'leaflet';
 	import { useI18n, type Messages } from '#lib/i18n.ts';
 	import { LOCALE } from '#lib/i18n.ts';
+	import { mapsApp, MAPS_APP_NAME } from '#lib/maps-app.svelte.ts';
 	import {
 		directionsUrl,
 		distanceMeters,
@@ -192,10 +193,14 @@
 		}
 
 		const link = document.createElement('a');
-		link.href = directionsUrl(p);
+		link.href = directionsUrl(p, mapsApp.app);
 		link.target = '_blank';
 		link.rel = 'noopener noreferrer';
 		link.textContent = m.directions;
+		const linkContext = document.createElement('span');
+		linkContext.className = 'sr-only';
+		linkContext.textContent = m.directionsTo(p.name, MAPS_APP_NAME[mapsApp.app]);
+		link.append(linkContext);
 		root.append(link);
 
 		return root;
