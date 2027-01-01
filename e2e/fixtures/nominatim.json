@@ -1,0 +1,20 @@
+[
+	{
+		"lat": "42.2392144",
+		"lon": "-8.7229991",
+		"name": "Plaza de Compostela",
+		"display_name": "Plaza de Compostela, Beiramar, Vigo, Pontevedra, Galicia, España"
+	},
+	{
+		"lat": "42.2395422",
+		"lon": "-8.7224050",
+		"name": "Praza de Compostela",
+		"display_name": "Praza de Compostela, A Fonte de Vigo, Beiramar, Vigo, Pontevedra, Galicia, 36201, España"
+	},
+	{
+		"lat": "42.2268",
+		"lon": "-8.6955",
+		"name": "Rúa Compostela",
+		"display_name": "Rúa Compostela, Teis, Vigo, Pontevedra, Galicia, 36207, España"
+	}
+]

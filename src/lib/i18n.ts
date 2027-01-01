@@ -59,6 +59,17 @@ const es = {
 		'No hay permiso para usar tu ubicación. Puedes darlo en los ajustes del navegador para esta web.',
 	locationError: 'No se ha podido saber tu ubicación. Prueba otra vez en un momento.',
 	distance: (distance: string) => `A ${distance} de ti`,
+	distanceFrom: (distance: string, place: string) => `A ${distance} de ${place}`,
+	searchLabel: 'Buscar un sitio',
+	searchPlaceholder: 'Calle, plaza, lugar…',
+	searchButton: 'Buscar',
+	searching: 'Buscando…',
+	searchResults: 'Sitios encontrados',
+	searchNone: 'No he encontrado ese sitio en Vigo.',
+	searchError: 'No se ha podido buscar. Prueba otra vez en un momento.',
+	sortedNearPlace: (place: string) => `Ordenados de más cerca a más lejos de ${place}.`,
+	clearPlace: 'Quitar',
+	clearPlaceContext: (place: string) => ` la búsqueda de ${place}`,
 	mapHeading: 'Mapa de parkings',
 	mapNote:
 		'El mapa está en pruebas. Toca un parking para ver sus plazas y cómo llegar; los números son las plazas libres. La misma información está en la vista de lista.',
@@ -129,7 +140,7 @@ const es = {
 		'solo se pide si pulsas «Ordenar por cercanía» o, en el mapa, «Mi ubicación». Se usa en tu navegador para calcular a qué distancia está cada parking y para marcarte en el mapa, donde se sigue actualizando mientras lo tengas abierto y en pantalla: deja de pedirse al salir del mapa, al cerrar o dejar la app en segundo plano o al volver a pulsar el botón. No se envía a ningún sitio ni se guarda, y al recargar la página se olvida. Para averiguarla, tu navegador o tu móvil pueden usar su propio servicio de ubicación.',
 	requestsTitle: 'Qué pide tu navegador a otros sitios:',
 	requests:
-		'los datos de los parkings los descarga directamente de datos.vigo.org, del Concello. Si abres el mapa, descarga sus imágenes de los servidores de OpenStreetMap. Si tocas «Cómo llegar», se abre Google Maps o Apple Maps, el que elijas abajo del todo. En cada caso ese servicio recibe tu dirección IP, como con cualquier web, y aplica su propia política de privacidad. Las tipografías están en este mismo servidor.',
+		'los datos de los parkings los descarga directamente de datos.vigo.org, del Concello. Si abres el mapa, descarga sus imágenes de los servidores de OpenStreetMap. Si tocas «Cómo llegar», se abre Google Maps o Apple Maps, el que elijas abajo del todo. Si buscas un sitio, el texto que escribes se envía a Nominatim, el buscador de OpenStreetMap, para saber dónde está (tu ubicación no). En cada caso ese servicio recibe tu dirección IP, como con cualquier web, y aplica su propia política de privacidad. Las tipografías están en este mismo servidor.',
 	sourceTitle: 'Origen de los datos:',
 	source: {
 		before: 'los publica como datos abiertos el',
@@ -185,6 +196,17 @@ const gl: Messages = {
 		'Non hai permiso para usar a túa localización. Podes dalo na configuración do navegador para esta web.',
 	locationError: 'Non se puido saber a túa localización. Proba outra vez nun momento.',
 	distance: (distance) => `A ${distance} de ti`,
+	distanceFrom: (distance, place) => `A ${distance} de ${place}`,
+	searchLabel: 'Buscar un sitio',
+	searchPlaceholder: 'Rúa, praza, lugar…',
+	searchButton: 'Buscar',
+	searching: 'Buscando…',
+	searchResults: 'Sitios atopados',
+	searchNone: 'Non atopei ese sitio en Vigo.',
+	searchError: 'Non se puido buscar. Proba outra vez nun momento.',
+	sortedNearPlace: (place) => `Ordenados do máis preto ao máis lonxe de ${place}.`,
+	clearPlace: 'Quitar',
+	clearPlaceContext: (place) => ` a busca de ${place}`,
 	mapHeading: 'Mapa de aparcadoiros',
 	mapNote:
 		'O mapa está en probas. Toca un aparcadoiro para ver as súas prazas e como chegar; os números son as prazas libres. A mesma información está na vista de lista.',
@@ -254,7 +276,7 @@ const gl: Messages = {
 		'só se pide se premes «Ordenar por proximidade» ou, no mapa, «A miña localización». Úsase no teu navegador para calcular a que distancia está cada aparcadoiro e para marcarte no mapa, onde se segue actualizando mentres o teñas aberto e en pantalla: deixa de pedirse ao saír do mapa, ao pechar ou deixar a app en segundo plano ou ao volver premer o botón. Non se envía a ningún sitio nin se garda, e ao recargar a páxina esquécese. Para sabela, o teu navegador ou o teu móbil poden usar o seu propio servizo de localización.',
 	requestsTitle: 'Que lle pide o teu navegador a outros sitios:',
 	requests:
-		'os datos dos aparcadoiros descárgaos directamente de datos.vigo.org, do Concello. Se abres o mapa, descarga as súas imaxes dos servidores de OpenStreetMap. Se tocas «Como chegar», ábrese Google Maps ou Apple Maps, o que escollas abaixo de todo. En cada caso ese servizo recibe o teu enderezo IP, como con calquera web, e aplica a súa propia política de privacidade. As tipografías están neste mesmo servidor.',
+		'os datos dos aparcadoiros descárgaos directamente de datos.vigo.org, do Concello. Se abres o mapa, descarga as súas imaxes dos servidores de OpenStreetMap. Se tocas «Como chegar», ábrese Google Maps ou Apple Maps, o que escollas abaixo de todo. Se buscas un sitio, o texto que escribes envíase a Nominatim, o buscador de OpenStreetMap, para saber onde está (a túa localización non). En cada caso ese servizo recibe o teu enderezo IP, como con calquera web, e aplica a súa propia política de privacidade. As tipografías están neste mesmo servidor.',
 	sourceTitle: 'Orixe dos datos:',
 	source: {
 		before: 'publícaos como datos abertos o',

@@ -45,7 +45,7 @@
 				<p class="mt-0.5 text-[13px] text-muted">{parking.address}</p>
 			{/if}
 			{#if distance}
-				<p class="mt-0.5 text-[13px] font-semibold">{m.distance(distance)}</p>
+				<p class="mt-0.5 text-[13px] font-semibold">{distance}</p>
 			{/if}
 		</div>
 

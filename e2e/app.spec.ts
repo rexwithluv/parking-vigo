@@ -93,7 +93,9 @@ test.describe('cercanía', () => {
 		await expect(button).toHaveAttribute('aria-pressed', 'false');
 		await button.click();
 		await expect(button).toHaveAttribute('aria-pressed', 'true');
-		await expect(page.getByRole('status')).toHaveText('Ordenados de más cerca a más lejos de ti.');
+		await expect(
+			page.getByRole('status').filter({ hasText: 'Ordenados de más cerca a más lejos de ti.' })
+		).toHaveCount(1);
 		expect((await names()).slice(0, 3)).toEqual([
 			'Parking Praza América',
 			'Parking Independencia',
@@ -121,11 +123,84 @@ test.describe('cercanía sin permiso', () => {
 	test('explica cómo dar el permiso', async ({ page }) => {
 		await openApp(page);
 		await page.getByRole('button', { name: 'Ordenar por cercanía' }).click();
-		await expect(page.getByRole('status')).toHaveText(/^No hay permiso para usar tu ubicación/);
+		await expect(
+			page.getByRole('status').filter({ hasText: /^No hay permiso para usar tu ubicación/ })
+		).toHaveCount(1);
 		await expect(page.getByRole('button', { name: 'Ordenar por cercanía' })).toHaveAttribute(
 			'aria-pressed',
 			'false'
 		);
+	});
+});
+
+test.describe('buscar un sitio', () => {
+	test('ordena por cercanía al sitio elegido y lo marca en el mapa', async ({ page }) => {
+		const searches: URL[] = [];
+		const { hosts, errors } = await openApp(page, { searches });
+		const names = () => page.locator('article h3').allInnerTexts();
+		const byName = await names();
+		const input = page.getByRole('searchbox', { name: 'Buscar un sitio' });
+
+		// Mientras se escribe no se pide nada: solo al enviar
+		await input.fill('compostela');
+		expect(searches).toHaveLength(0);
+		await input.press('Enter');
+
+		// La plaza y la calle de alrededor son el mismo sitio: sale una vez
+		const results = page.getByRole('list', { name: 'Sitios encontrados' }).getByRole('button');
+		await expect(results).toHaveText([
+			/^Plaza de Compostela\s*Beiramar$/,
+			/^Rúa Compostela\s*Teis$/
+		]);
+		expect(searches).toHaveLength(1);
+		expect(searches[0].searchParams.get('q')).toBe('compostela');
+		expect(searches[0].searchParams.get('bounded')).toBe('1');
+
+		await results.first().click();
+		// Se ve arriba del buscador y se anuncia a los lectores de pantalla
+		const sortedNear = 'Ordenados de más cerca a más lejos de Plaza de Compostela.';
+		await expect(page.getByText(sortedNear).first()).toBeVisible();
+		await expect(page.getByRole('status').filter({ hasText: sortedNear })).toHaveCount(1);
+		expect((await names()).slice(0, 2)).toEqual(['Parking Policarpo Sanz', 'Parking Náutico Cíes']);
+		await expect(card(page, 'Parking Náutico Cíes')).toContainText(
+			/A \d+ m de Plaza de Compostela/
+		);
+		await expectAccessible(page);
+
+		// En el mapa, centrado en el sitio y con la distancia en cada parking
+		await page.getByRole('button', { name: /^Mapa/ }).click();
+		await expect(page.locator('.map-place')).toHaveCount(1);
+		await openPin(page, 'Parking Náutico Cíes');
+		await expect(page.locator('.leaflet-popup')).toContainText(/A \d+ m de Plaza de Compostela/);
+		await page.getByRole('button', { name: 'Lista' }).click();
+
+		// Quitar vuelve al orden por nombre
+		await page.getByRole('button', { name: 'Quitar la búsqueda de Plaza de Compostela' }).click();
+		expect(await names()).toEqual(byName);
+		await expect(page.getByText(/de Plaza de Compostela$/)).toHaveCount(0);
+
+		expect([...hosts].sort()).toEqual([
+			'datos.vigo.org',
+			'nominatim.openstreetmap.org',
+			'tile.openstreetmap.org'
+		]);
+		expect(errors).toEqual([]);
+	});
+
+	test('avisa si no encuentra nada o si falla', async ({ page }) => {
+		await openApp(page);
+		const input = page.getByRole('searchbox', { name: 'Buscar un sitio' });
+		await input.fill('sitio que no existe');
+		await input.press('Enter');
+		await expect(page.getByText('No he encontrado ese sitio en Vigo.')).toBeVisible();
+
+		await page.unrouteAll({ behavior: 'ignoreErrors' });
+		await mockData(page, { searchFails: true });
+		await input.fill('otra compostela');
+		await input.press('Enter');
+		await expect(
+			page.getByText('No se ha podido buscar. Prueba otra vez en un momento.')
+		).toBeVisible();
 	});
 });
 

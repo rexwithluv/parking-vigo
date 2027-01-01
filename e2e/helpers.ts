@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import info from './fixtures/info.json' with { type: 'json' };
 import live from './fixtures/live.json' with { type: 'json' };
+import nominatim from './fixtures/nominatim.json' with { type: 'json' };
 
 const LIVE = '**/data/trafico/parkings-ocupacion.json';
 const INFO = '**/data/trafico/aparcamientos-od.json';
@@ -26,6 +27,10 @@ interface MockOptions {
 	liveRows?: (rows: LiveRow[]) => LiveRow[];
 	/** El servidor de ocupación falla. */
 	liveFails?: boolean;
+	/** Anota aquí cada búsqueda de sitios (la URL entera). */
+	searches?: URL[];
+	/** El buscador de sitios falla. */
+	searchFails?: boolean;
 }
 
 /**
@@ -45,6 +50,15 @@ export async function mockData(page: Page, options: MockOptions = {}): Promise<S
 	await page.route('https://tile.openstreetmap.org/**', (route) => {
 		hosts.add('tile.openstreetmap.org');
 		return route.fulfill({ body: TILE, contentType: 'image/png' });
+	});
+	// Nominatim: «compostela» encuentra sitios; cualquier otra cosa, nada
+	await page.route('https://nominatim.openstreetmap.org/**', (route) => {
+		hosts.add('nominatim.openstreetmap.org');
+		const url = new URL(route.request().url());
+		options.searches?.push(url);
+		if (options.searchFails) return route.fulfill({ status: 503, body: 'caído' });
+		const query = url.searchParams.get('q')?.toLowerCase() ?? '';
+		return route.fulfill({ json: query.includes('compostela') ? nominatim : [] });
 	});
 	await page.route(INFO, (route) => {
 		hosts.add('datos.vigo.org');
