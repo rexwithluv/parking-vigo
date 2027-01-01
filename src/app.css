@@ -263,6 +263,18 @@
 	background: var(--full-bar);
 }
 
+/* El sitio buscado: una chincheta coral, por debajo de los parkings para no tapar sus números */
+.map-place::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 3px solid var(--card);
+	border-radius: 50% 50% 50% 0;
+	background: var(--link);
+	box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+	transform: rotate(-45deg);
+}
+
 /* Tu ubicación: el punto azul de siempre, con el círculo de precisión */
 .map-me {
 	border: 3px solid #ffffff;

@@ -3,6 +3,7 @@
 	import type { Map as LeafletMap, LayerGroup } from 'leaflet';
 	import { useI18n, type Messages } from '#lib/i18n.ts';
 	import { LOCALE } from '#lib/i18n.ts';
+	import type { Place } from '#lib/places.ts';
 	import { mapsApp, MAPS_APP_NAME } from '#lib/maps-app.svelte.ts';
 	import {
 		directionsUrl,
@@ -13,7 +14,7 @@
 		type Position
 	} from '#lib/parkings.ts';
 
-	let { parkings }: { parkings: Parking[] } = $props();
+	let { parkings, place = null }: { parkings: Parking[]; place?: Place | null } = $props();
 
 	const i18n = useI18n();
 	let m = $derived(i18n.m);
@@ -151,12 +152,13 @@
 			address.textContent = p.address;
 			root.append(address);
 		}
-		if (me) {
+		// Desde donde estás si lo has pedido; si no, desde el sitio buscado
+		const from = me?.position ?? place;
+		if (from) {
 			const distance = document.createElement('p');
 			distance.className = 'map-popup-distance';
-			distance.textContent = m.distance(
-				formatDistance(distanceMeters(me.position, p), LOCALE[i18n.lang])
-			);
+			const text = formatDistance(distanceMeters(from, p), LOCALE[i18n.lang]);
+			distance.textContent = me || !place ? m.distance(text) : m.distanceFrom(text, place.name);
 			root.append(distance);
 		}
 
@@ -423,6 +425,25 @@
 	// Se redibuja con datos nuevos
 	$effect(() => {
 		if (L) draw(L, parkings, m);
+	});
+
+	// El sitio buscado: una marca y el mapa centrado en él
+	let placeMarker: import('leaflet').Marker | undefined;
+	$effect(() => {
+		placeMarker?.remove();
+		placeMarker = undefined;
+		if (!L || !map || !place) return;
+		const latlng: [number, number] = [place.lat, place.lon];
+		placeMarker = L.marker(latlng, {
+			icon: L.divIcon({ className: 'map-place', iconSize: [22, 22], iconAnchor: [11, 22] }),
+			interactive: false,
+			keyboard: false,
+			zIndexOffset: -2000
+		}).addTo(map);
+		placeMarker.getElement()?.setAttribute('aria-hidden', 'true');
+		map.setView(latlng, Math.max(map.getZoom(), 15));
+		// Que el encuadre inicial no lo mueva de ahí
+		fitted = true;
 	});
 </script>
 

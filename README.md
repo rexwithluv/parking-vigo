@@ -15,6 +15,7 @@ Está publicada en **[rexwithluv.dev/parking-vigo](https://rexwithluv.dev/parkin
 - Junta los dos conjuntos de datos del Concello (`parkings-ocupacion.json` y `aparcamientos-od.json`) por su identificador, así que cada parking sale una sola vez y con su dirección, teléfono y web.
 - Botón **Cómo llegar** en cada parking, que abre la ruta en Google Maps o en Apple Maps (se elige en el pie).
 - **Ordenar por cercanía** si lo pides con el botón: la ubicación se usa solo en el navegador para calcular la distancia a cada parking, no se envía ni se guarda.
+- **Buscar un sitio** (calle, plaza, lugar de Vigo) para ordenar los parkings por cercanía a él y verlo en el mapa. La búsqueda la hace [Nominatim](https://nominatim.org/), el buscador de OpenStreetMap: recibe solo el texto buscado, y solo al pulsar Buscar, como pide su [política de uso](https://operations.osmfoundation.org/policies/nominatim/).
 - **Favoritos** con una estrella: salen siempre arriba y se guardan solo en el navegador.
 - Vista de **mapa (beta)** con las plazas libres de cada parking, como complemento a la lista. Los que se tapan se agrupan con la suma de plazas libres. Al tocar un parking se ven sus plazas, la barra de ocupación y el porcentaje, y con «Mi ubicación» te marca en el mapa y te sigue mientras lo tengas abierto (solo si lo pides, sin guardarlo ni enviarlo). Usa teselas de OpenStreetMap y solo se cargan si abres el mapa.
 - Avisa si el Concello lleva un rato sin publicar datos nuevos o si no se han podido descargar.

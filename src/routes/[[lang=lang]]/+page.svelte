@@ -6,6 +6,8 @@
 	import Footer from '#lib/footer.svelte';
 	import ParkingCard from '#lib/parking-card.svelte';
 	import ParkingMap from '#lib/parking-map.svelte';
+	import PlaceSearch from '#lib/place-search.svelte';
+	import type { Place } from '#lib/places.ts';
 	import { favorites } from '#lib/favorites.svelte.ts';
 	import {
 		fetchJsonArray,
@@ -62,11 +64,16 @@
 	let locating = $state(false);
 	let locationStatus: 'sorted' | 'denied' | 'error' | null = $state(null);
 
-	let sorted = $derived(position ? sortByDistance(parkings, position) : sortByName(parkings));
+	// O un sitio buscado: se ordena por cercanía a uno u otro, nunca a los dos
+	let place: Place | null = $state(null);
+	let origin = $derived(place ?? position);
+
+	let sorted = $derived(origin ? sortByDistance(parkings, origin) : sortByName(parkings));
 
 	function distanceTo(parking: Parking): string | undefined {
-		if (!position || !Number.isFinite(parking.lat) || !Number.isFinite(parking.lon)) return;
-		return formatDistance(distanceMeters(position, parking), LOCALE[lang]);
+		if (!origin || !Number.isFinite(parking.lat) || !Number.isFinite(parking.lon)) return;
+		const distance = formatDistance(distanceMeters(origin, parking), LOCALE[lang]);
+		return place ? m.distanceFrom(distance, place.name) : m.distance(distance);
 	}
 
 	let locationMessage = $derived(
@@ -87,6 +94,7 @@
 			locationStatus = null;
 			return;
 		}
+		place = null;
 		locating = true;
 		locationStatus = null;
 		navigator.geolocation.getCurrentPosition(
@@ -317,6 +325,16 @@
 			{/if}
 		</div>
 
+		<PlaceSearch
+			selected={place}
+			onselect={(chosen) => {
+				place = chosen;
+				position = null;
+				locationStatus = null;
+			}}
+			onclear={() => (place = null)}
+		/>
+
 		<!-- Siempre en la página (vacío, oculto), para que los lectores de pantalla anuncien los cambios -->
 		<p
 			role="status"
@@ -337,7 +355,7 @@
 			<h2 class="sr-only">{m.mapHeading}</h2>
 			<!-- Los textos de Leaflet se fijan al crearlo: con otro idioma se crea de nuevo -->
 			{#key lang}
-				<ParkingMap parkings={showWithoutData ? parkings : allWithData} />
+				<ParkingMap parkings={showWithoutData ? parkings : allWithData} {place} />
 			{/key}
 			<p class="text-[13px] text-muted">
 				{m.mapNote}
