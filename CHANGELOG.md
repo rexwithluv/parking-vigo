@@ -1,5 +1,11 @@
 # Novedades
 
+## [1.11.0](https://github.com/rexwithluv/parking-vigo/compare/v1.10.0...v1.11.0) (2027-01-01)
+
+### Novedades
+
+* buscar un sitio y ordenar los parkings por cercanía a él ([175b64e](https://github.com/rexwithluv/parking-vigo/commit/175b64ec3e5e9527285679d553074cd9a6a7135a))
+
 ## [1.10.0](https://github.com/rexwithluv/parking-vigo/compare/v1.9.0...v1.10.0) (2026-12-15)
 
 ### Novedades
